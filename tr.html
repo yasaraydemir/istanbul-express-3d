@@ -2399,11 +2399,38 @@ function buildItemGeometry(it) {
       break;
     }
     case 19: {
-      sub("hood", "💨 3,4m SUS304 Labirent Yağ Filtreli Ticari Davlumbaz & Salyangoz Egzoz Hattı", "Cama sıfır döner ocağı, tost presi ve fritözün tüm dumanını çekip arka cepheden dışarı atar.", [0.48, 2.58, 1.85], () => {
-        box([0.08, 2.02, 0.16], [0.88, 2.52, 3.56], [0.76, 0.80, 0.85, 1]);
-        box([0.24, 2.52, 1.60], [0.64, 2.95, 2.10], [0.70, 0.74, 0.79, 1]);
-        box([0.24, 2.72, 2.10], [0.64, 2.98, 7.95], [0.68, 0.72, 0.77, 1]);
+      sub("hood", "💨 SUS304 Kanopi Davlumbaz 340×85×50 cm (Alt Kenar 2,02 m, Altı Açık)", "Duvar tipi kanopi: ocağın ve fritözün 15 cm önüne taşar; döner ocağının tepesiyle arasında 14 cm kalır. Duman altta açık ağızdan girip arkadaki filtrelerden bacaya çekilir.", [0.50, 2.60, 1.85], () => {
+        const st = [0.78, 0.81, 0.85, 1], st2 = [0.86, 0.88, 0.91, 1], ic = [0.36, 0.38, 0.41, 1];
+        box([0.08, 1.90, 0.16], [0.10, 2.52, 3.56], st);
+        box([0.08, 2.50, 0.16], [0.93, 2.52, 3.56], st);
+        box([0.90, 2.02, 0.16], [0.93, 2.50, 3.56], st2);
+        box([0.08, 2.02, 0.16], [0.93, 2.50, 0.18], st);
+        box([0.08, 2.02, 3.54], [0.93, 2.50, 3.56], st);
+        box([0.10, 2.47, 0.18], [0.90, 2.50, 3.54], ic);
+        box([0.84, 2.02, 0.18], [0.90, 2.05, 3.54], st2);
       }, true);
+      sub("hood-filters", "🧱 6× Paslanmaz Labirent (Baffle) Yağ Filtresi 50×50 cm", "Davlumbazın arka iç yüzünde; yağ zerreleri bıçak gibi kıvrımlara çarpıp oluğa akar. Haftada bir sökülüp bulaşık evyesinde yıkanır.", [0.14, 2.35, 1.85], () => {
+        for (let k = 0; k < 6; k++) {
+          const z0 = 0.30 + k * 0.52;
+          box([0.10, 2.18, z0], [0.15, 2.47, z0 + 0.50], [0.30, 0.32, 0.35, 1]);
+          for (let b = 0; b < 10; b++) box([0.15, 2.19, z0 + 0.02 + b * 0.048], [0.17, 2.46, z0 + 0.044 + b * 0.048], [0.80, 0.83, 0.87, 1]);
+        }
+      });
+      sub("hood-gutter", "🫗 Yağ Oluğu + Çekmeceli Yağ Kabı", "Filtrelerden akan yağı toplar; kap günlük kapanışta boşaltılır.", [0.18, 2.10, 3.45], () => {
+        box([0.10, 2.14, 0.18], [0.24, 2.18, 3.54], [0.80, 0.83, 0.87, 1]);
+        box([0.12, 2.04, 3.38], [0.24, 2.14, 3.52], [0.70, 0.73, 0.78, 1]);
+      });
+      sub("hood-lights", "💡 3× Neme Dayanıklı Davlumbaz Lambası", "Pişirme hattını gölgesiz aydınlatır; buhara ve yağa karşı kapalı gövdeli.", [0.65, 2.40, 1.85], () => {
+        for (const lz of [0.55, 1.65, 2.75]) box([0.55, 2.44, lz], [0.75, 2.47, lz + 0.40], [1.0, 0.97, 0.86, 1], 0.95);
+      });
+      sub("hood-duct", "🌀 Baca Ağzı + Tavan Boyu Egzoz Kanalı (30×26 cm) + Salyangoz Fan", "Kanal tavan altından arka odaya gider; salyangoz fan arka duvardan dışarı atar (motor mutfak dışında, ses daha az).", [0.46, 3.02, 4.50], () => {
+        box([0.30, 2.52, 1.70], [0.62, 2.62, 2.02], [0.70, 0.74, 0.79, 1]);
+        box([0.32, 2.62, 1.72], [0.60, 2.72, 2.00], [0.68, 0.72, 0.77, 1]);
+        box([0.32, 2.72, 1.72], [0.60, 2.98, 7.40], [0.68, 0.72, 0.77, 1]);
+        cyl([0.20, 2.70, 7.58], 0.24, 0.24, 0.26, [0.62, 0.66, 0.71, 1], 22, "x");
+        box([0.46, 2.60, 7.50], [0.60, 2.80, 7.66], [0.20, 0.22, 0.26, 1]);
+        box([0.24, 2.80, 7.66], [0.42, 2.96, 7.94], [0.68, 0.72, 0.77, 1]);
+      });
       sub("sink2", "🚰 Çift Gözlü Derin SUS304 Bulaşık & Kazan Yıkama Evyesi (120×70 cm)", "GN küvetlerin ve büyük pilav tenceresinin rahatça yıkandığı derin sanayi evyesi.", [0.48, 1.20, 9.35], () => {
         addStainlessTable(opq, 0.14, 8.82, 0.82, 9.86, 0.85, 0.12);
         box([0.20, 0.62, 8.90], [0.74, 0.86, 9.32], [0.62, 0.66, 0.72, 1]);
@@ -2418,7 +2445,7 @@ function buildItemGeometry(it) {
     }
     case 20: {
       sub("menu4", "📋 Davlumbaz Alnı 4'lü Eğimli LED Menü Bandı (4× 80×50 cm • Wraps • Pilaf Box • Burgers • Combos)", "Birebir tasarladığımız 4 yatay ışıklı menü ekranı; müşteriye 15° eğimli bakar.", [0.92, 2.58, 1.90], () => {
-        screen(0.90, 2.29, 1.90, 3.24, 0.50, 0.04, Math.PI / 2, 0.20, [0.10, 0.08, 0.08, 1], "menu4", 0.62);
+        screen(0.955, 2.29, 1.90, 3.24, 0.50, 0.04, Math.PI / 2, 0.20, [0.10, 0.08, 0.08, 1], "menu4", 0.62);
       }, true);
       break;
     }

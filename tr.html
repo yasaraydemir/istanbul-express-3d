@@ -1862,6 +1862,7 @@ const LAYOUT_XF = {
   "19-sink2": { rot: 90, cx: 0.48, cz: 9.34, dx: 0.99, dz: -1.74 },
   "19-greasetrap": { rot: 90, cx: 0.48, cz: 9.34, dx: 0.99, dz: -1.74 },
   "15-t4": { dz: -0.66 },
+  "16": { dy: 0.18 },
   "28-apron-hang": { dx: 1.0, dz: -0.62 },
   "30": { dz: -0.66 }, "31": { dz: -0.66 }, "36": { dz: -0.66 }, "37": { dz: -0.66 },
   "38": { dz: -0.66 }, "38-pilav-kepce": null, "39": { dz: -0.66 },
@@ -1893,6 +1894,7 @@ function xfArray(arr, from, T) {
   for (let i = from; i < arr.length; i += 14) {
     const [px, pz] = xfPoint(arr[i], arr[i + 2], T); arr[i] = px; arr[i + 2] = pz;
     const [nx, nz] = xfNormal(arr[i + 3], arr[i + 5], T); arr[i + 3] = nx; arr[i + 5] = nz;
+    if (T.dy) arr[i + 1] += T.dy;
   }
 }
 
@@ -1948,6 +1950,7 @@ function buildItemGeometry(it) {
         const p = xfPoint(activeBounds[0], activeBounds[2], T), q = xfPoint(activeBounds[3], activeBounds[5], T);
         activeBounds[0] = Math.min(p[0], q[0]); activeBounds[3] = Math.max(p[0], q[0]);
         activeBounds[2] = Math.min(p[1], q[1]); activeBounds[5] = Math.max(p[1], q[1]);
+        if (T.dy) { activeBounds[1] += T.dy; activeBounds[4] += T.dy; }
       }
     };
     registerSubPart({
@@ -2118,16 +2121,14 @@ function buildItemGeometry(it) {
           box([2.50, 0.06, pz0], [2.57, 0.88, pz1], [1,1,1,1], 0, { px: "oak", nz: "oak" });
         }
         box([1.84, 0.06, 0.94], [2.57, 0.88, 1.00], [1,1,1,1], 0, { nz: "oak" });
-        box([1.84, 0.0, 0.94], [2.56, 0.06, 4.82], [0.10, 0.11, 0.13, 1]);
-        box([2.46, 0.88, 0.94], [2.64, 0.92, 4.82], [0.18, 0.19, 0.22, 1]);
+        box([2.50, 0.06, 4.82], [2.57, 0.88, 4.98], [1,1,1,1], 0, { px: "oak", nz: "oak" });
+        box([1.84, 0.0, 0.94], [2.56, 0.06, 4.98], [0.10, 0.11, 0.13, 1]);
+        box([2.46, 0.88, 0.94], [2.64, 0.92, 4.38], [0.18, 0.19, 0.22, 1]);
       }, true);
       sub("sneeze", "30 cm Temperli Hijyen Cam Siperliği (Sneeze Guard — Khet Zorunlu)", "Müşteri nefesinin açık garnitür küvetlerine temasını keser.", [2.45, 1.30, 2.20], () => {
         for (const gz of [1.02, 1.82, 2.62, 3.40]) box([2.51, 0.92, gz], [2.54, 1.25, gz + 0.03], [0.82, 0.85, 0.90, 1]);
         box([2.52, 0.93, 1.02], [2.54, 1.23, 3.42], [0.78, 0.93, 1.0, 0.24], 0, null, true, true);
         box([2.30, 1.23, 1.02], [2.55, 1.255, 3.42], [0.78, 0.93, 1.0, 0.30], 0, null, true, false);
-      });
-      sub("heat-glass", "Vitrin Döner Temperli Isı & Yağ Sıçrama Koruma Camı", "Cama sıfır döner ocağından koridora yağ sıçramasını kesen şeffaf temperli yan cam.", [0.86, 1.68, 0.56], () => {
-        box([0.85, 0.52, 0.18], [0.87, 1.65, 0.96], [0.85, 0.95, 1.0, 0.28], 0, null, true, false);
       });
       sub("staff-gate", "🚪 Banko Başı Kapama: Bel Hizası Personel Kapısı (İçe Açılır)", "Giriş kapısının solundaki 88 cm açıklığı kapatır: müşteri döner ustasının yanına giremez, personel kapıyı mutfak tarafına iterek geçer.", [1.87, 1.05, 0.50], () => {
         box([1.84, 0.0, 0.06], [1.90, 0.93, 0.12], [0.18, 0.19, 0.22, 1]);
@@ -2263,9 +2264,11 @@ function buildItemGeometry(it) {
         box([1.98, 0.85, 4.22], [2.08, 0.94, 4.30], [0.20, 0.22, 0.26, 1]);
         screen(1.97, 0.99, 4.26, 0.21, 0.14, 0.014, -Math.PI / 2 + 0.25, -0.38, [0.08, 0.10, 0.12, 1], "grabTab", 0.62);
       });
-      sub("beam", "💳 Beam Bolt+ Smart POS — Thai PromptPay Dinamik QR & Temassız Kart Cihazı", "Taylandlı müşterilerin %75'inin kullandığı PromptPay QR ve turistlerin Apple Pay/Visa kartlarını otomatik onaylar (~3.900 ฿).", [2.43, 1.10, 4.28], () => {
-        box([2.36, 0.85, 4.22], [2.47, 0.91, 4.34], [0.18, 0.20, 0.24, 1]);
-        screen(2.43, 0.96, 4.28, 0.11, 0.16, 0.026, Math.PI / 2, -0.58, [0.94, 0.95, 0.97, 1], "beamQr", 0.68);
+      sub("beam", "💳 Beam Bolt+ — Beyaz Ödeme Cihazı, Koyu Mavi Şarj Standında (Kart, Temassız, QR)", "Taylandlı müşterilerin %75'inin kullandığı PromptPay QR ve turistlerin Apple Pay/Visa kartlarını otomatik onaylar (~3.900 ฿).", [2.43, 1.10, 4.28], () => {
+        box([2.36, 0.85, 4.215], [2.50, 0.875, 4.345], [0.09, 0.16, 0.38, 1]);
+        box([2.36, 0.875, 4.23], [2.395, 0.99, 4.33], [0.09, 0.16, 0.38, 1]);
+        box([2.395, 0.875, 4.235], [2.47, 0.895, 4.325], [0.09, 0.16, 0.38, 1]);
+        screen(2.425, 0.985, 4.28, 0.078, 0.165, 0.018, Math.PI / 2, -0.30, [0.97, 0.97, 0.98, 1], "beamQr", 0.68);
       });
       sub("xprinter", "🧾 Xprinter XP-N160II LAN — 80mm Otomatik Kesicili Termal Fiş Yazıcısı", "Ethernet kablosuyla 0 kopmayla hem müşteri adisyonunu hem mutfak sıra fişini saniyede basar (~1.890 ฿).", [2.00, 1.13, 3.54], () => {
         box([1.92, 0.85, 3.46], [2.08, 0.99, 3.62], [0.10, 0.11, 0.14, 1]);
@@ -2283,13 +2286,23 @@ function buildItemGeometry(it) {
     }
     case 14: {
       sub("trays", "18× SUS304 Çelik Servis Tepsisi İstifi (Shake Shack Tipi)", "Dükkan içi servislerde tepsi kâğıdıyla kullanılan, tabak/bulaşık gerektirmeyen çelik tepsiler.", [2.07, 1.04, 4.64], () => {
-        box([1.92, 0.85, 4.50], [2.22, 0.98, 4.78], [0.80, 0.83, 0.87, 1]);
+        box([1.90, 0.85, 4.66], [2.18, 0.98, 4.94], [0.80, 0.83, 0.87, 1]);
       }, true);
-      sub("ready-order", "Teslime Hazır Sipariş: Hava Delikli Dürüm Kutusu + Kızartma Kutusu + Köpüklü Ayran", "Müşteriye veya kuryeye teslim edilen gerçek ambalaj setimizin tepsi üstü görünümü.", [2.40, 1.14, 4.60], () => {
-        box([2.24, 0.92, 4.46], [2.56, 0.94, 4.76], [0.80, 0.83, 0.87, 1]);
-        box([2.28, 0.94, 4.49], [2.52, 0.995, 4.57], [1,1,1,1], 0.08, { all: "brandBox" });
-        box([2.28, 0.94, 4.60], [2.39, 1.02, 4.70], [1,1,1,1], 0.08, { top: "fries", pz: "brandBox", px: "brandBox" });
-        cyl([2.47, 0.94, 4.66], 0.030, 0.028, 0.15, [1,1,1,1], 12, "y", "ayranLabel");
+      sub("pickup-shelf", "📦 Tek Parça Teslim Rafı (60×46 cm) — 2 Sipariş Tepsisi Yan Yana", "Banko bölme duvarına kadar uzatıldı; hazır siparişler müşteri ve kurye tarafına bakan tek düz rafta bekler.", [2.43, 1.20, 4.68], () => {
+        box([2.20, 0.92, 4.38], [2.66, 0.945, 4.98], [0.80, 0.83, 0.87, 1]);
+        box([2.64, 0.88, 4.38], [2.67, 0.945, 4.98], [0.18, 0.19, 0.22, 1]);
+      }, true);
+      sub("ready-order", "Teslime Hazır Sipariş: Hava Delikli Dürüm Kutusu + Kızartma Kutusu + Köpüklü Ayran", "Müşteriye veya kuryeye teslim edilen gerçek ambalaj setimizin tepsi üstü görünümü.", [2.40, 1.14, 4.53], () => {
+        box([2.27, 0.945, 4.40], [2.62, 0.96, 4.67], [0.72, 0.75, 0.80, 1]);
+        box([2.31, 0.96, 4.43], [2.55, 1.015, 4.51], [1,1,1,1], 0.08, { all: "brandBox" });
+        box([2.31, 0.96, 4.54], [2.42, 1.04, 4.64], [1,1,1,1], 0.08, { top: "fries", pz: "brandBox", px: "brandBox" });
+        cyl([2.52, 0.96, 4.60], 0.030, 0.028, 0.15, [1,1,1,1], 12, "y", "ayranLabel");
+      });
+      sub("ready-order2", "2. Sipariş: Burger Kutusu + Kızartma Kutusu + Köpüklü Ayran", "Aynı anda ikinci hazır sipariş; kurye beklerken ilk müşterinin tepsisi yer kaplamaz.", [2.40, 1.14, 4.83], () => {
+        box([2.27, 0.945, 4.69], [2.62, 0.96, 4.96], [0.72, 0.75, 0.80, 1]);
+        box([2.31, 0.96, 4.72], [2.43, 1.04, 4.84], [1,1,1,1], 0.08, { all: "brandBox" });
+        box([2.46, 0.96, 4.72], [2.57, 1.04, 4.82], [1,1,1,1], 0.08, { top: "fries", pz: "brandBox", px: "brandBox" });
+        cyl([2.37, 0.96, 4.90], 0.030, 0.028, 0.15, [1,1,1,1], 12, "y", "ayranLabel");
       });
       sub("napkin-bell", "Yaylı Paslanmaz Çelik Peçetelik & Krom Servis Çağrı Zili (🛎️)", "Kasa yanında müşterinin peçete alacağı dispanser ve hazır sipariş zili.", [2.38, 1.13, 3.56], () => {
         box([2.32, 0.92, 3.48], [2.44, 1.07, 3.58], [0.84, 0.87, 0.91, 1]);
@@ -2302,14 +2315,14 @@ function buildItemGeometry(it) {
       break;
     }
     case 15: {
-      sub("t1", "SUS304 Çelik Tezgah #1: Cama Sıfır Alçak Döner Ocağı Altı (80×75×52 cm)", "Atalay ADG-4U ocağı ustanın omuz/göz hizasına indiren özel 52 cm alçak paslanmaz tezgah.", [0.48, 0.56, 0.62], () => {
-        addStainlessTable(opq, 0.12, 0.22, 0.86, 1.02, 0.52, 0.14);
+      sub("t1", "SUS304 Çelik Tezgah #1: Cama Sıfır Döner Ocağı Altı (80×75×70 cm)", "70 cm: şiş ustanın dirsek ile göğüs arası hizasına gelir; 113 cm'lik ocağın tepesi davlumbazın 14 cm altında kalır (85 cm'de davlumbaza çarpar).", [0.48, 0.56, 0.62], () => {
+        addStainlessTable(opq, 0.12, 0.22, 0.86, 1.02, 0.70, 0.14);
       }, true);
       sub("t2", "SUS304 Çelik Tezgah #2: Pişirme Hattı Tost Presi & Fritöz Altı (230×66×85 cm)", "Düz döküm tost presini, çift tank fritözü ve patates istasyonunu taşıyan alt raflı çelik tezgah.", [0.46, 0.90, 2.10], () => {
         addStainlessTable(opq, 0.12, 1.12, 0.78, 3.40, 0.85, 0.16);
       });
       sub("t3", "SUS304 Çelik Tezgah #3: Ön Banko Benmari & POS Kasa Altı (230×64×85 cm)", "Ön bankonun arkasında sıcak benmariyi, para çekmecesini, POS ekranlarını ve alt rafta UPS'i taşıyan çelik tezgah.", [2.16, 0.90, 3.65], () => {
-        addStainlessTable(opq, 1.85, 2.54, 2.49, 4.82, 0.85, 0.16);
+        addStainlessTable(opq, 1.85, 2.54, 2.49, 4.98, 0.85, 0.16);
       });
       sub("t4", "SUS304 Çelik Tezgah #4: Arka Çiğ Tavuk Marinasyon & Şiş Dizim Tezgahı (138×70×85 cm)", "Arka hazırlık odasında çiğ tavuk açma, yoğurma ve bilyalı sehpada şiş dizme tezgahı.", [0.48, 0.90, 7.25], () => {
         addStainlessTable(opq, 0.14, 6.58, 0.82, 7.96, 0.85, 0.16);

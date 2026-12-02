@@ -2541,6 +2541,10 @@ function buildItemGeometry(it) {
         box([0.09, 1.05, 7.47], [0.17, 1.25, 7.57], [0.95, 0.96, 0.97, 1]);
         box([0.09, 1.05, 7.64], [0.20, 1.35, 7.86], [0.97, 0.97, 0.96, 1]);
       });
+      sub("makeup-vent", "🌬️ Taze Hava Menfezi (Panjurlu 80×40 cm, Vitrin Camının Üst Bandı)", "Davlumbazın dışarı attığı havanın yerine dışarıdan hava girer. Yoksa dükkân vakuma düşer: kapı zor açılır, klimanın soğuk havası bacadan gider, duman tam çekilmez. Hava doğrudan davlumbazın önüne gelir; sineklik teli ve yağmur panjuru şart.", [0.50, 2.62, 0.10], () => {
+        box([0.10, 2.06, -0.045], [0.90, 2.46, 0.045], [0.30, 0.32, 0.36, 1]);
+        for (let k = 0; k < 7; k++) box([0.13, 2.10 + k * 0.051, -0.05], [0.87, 2.125 + k * 0.051, 0.05], [0.70, 0.73, 0.77, 1]);
+      });
       break;
     }
     case 20: {

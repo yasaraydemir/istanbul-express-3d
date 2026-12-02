@@ -2558,9 +2558,20 @@ function buildItemGeometry(it) {
         box([0.09, 1.96, 4.30], [0.20, 2.20, 4.78], [0.88, 0.90, 0.94, 1]);
         box([0.195, 2.00, 4.35], [0.21, 2.16, 4.73], [0.32, 0.55, 1.0, 1], 0.9);
       });
-      sub("bins", "2× Ayak Pedallı Kapaklı 60L Hijyenik Çöp Kovası", "El değmeden pedalla açılan belediye ruhsat uyumlu çöp kovaları.", [0.36, 0.64, 3.98], () => {
-        box([1.52, 0.0, 3.95], [1.82, 0.58, 4.25], [0.32, 0.35, 0.40, 1]);
-        box([2.66, 0.0, 1.05], [2.98, 0.58, 1.37], [0.32, 0.35, 0.40, 1]);
+      sub("bins", "2× 60 L Ayak Pedallı Kapaklı Mutfak Çöp Kovası (Ön Mutfak + Arka Oda)", "Belediye ruhsat kontrolünde açık çöp kabul edilmez; kapak pedalla açılır. Müşteri tarafında kova yok: masaları personel toplar.", [1.60, 0.80, 4.14], () => {
+        const gv = [0.40, 0.43, 0.47, 1], kp = [0.30, 0.32, 0.36, 1], sy = [0.10, 0.10, 0.12, 1];
+        const kova = (x0, z0, pedalX) => {
+          box([x0 + 0.02, 0.0, z0 + 0.02], [x0 + 0.38, 0.30, z0 + 0.42], gv);
+          box([x0, 0.30, z0], [x0 + 0.40, 0.64, z0 + 0.44], gv);
+          box([x0 - 0.01, 0.64, z0 - 0.01], [x0 + 0.41, 0.66, z0 + 0.45], kp);
+          box([x0, 0.66, z0], [x0 + 0.40, 0.69, z0 + 0.44], kp);
+          const hx = pedalX < 0 ? x0 + 0.40 : x0 - 0.02;
+          box([hx, 0.60, z0 + 0.08], [hx + 0.02, 0.68, z0 + 0.36], sy);
+          const px = pedalX < 0 ? x0 - 0.07 : x0 + 0.38;
+          box([px, 0.02, z0 + 0.12], [px + 0.09, 0.05, z0 + 0.32], sy);
+        };
+        kova(1.40, 3.92, -1);
+        kova(0.86, 6.80, 1);
       });
       break;
     }

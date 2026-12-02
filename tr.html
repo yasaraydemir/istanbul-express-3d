@@ -1111,7 +1111,7 @@ const ITEMS = [
     short: "15 lb Yangın Tüpü + 2× Yangın Battaniyesi + LPG Dedektörü & İlk Yardım",
     name: "Belediye Ruhsatı Zorunlu Güvenlik Paketi: 15 lbs Yangın Tüpü + 2× Fritöz Yağ Yangını Battaniyesi (Fire Blanket) + Sesli LPG Gaz Kaçak Dedektörü & İlk Yardım Çantası",
     dims: "1× Kırmızı Tüp + 2× Duvar Tipi Yangın Battaniyesi + İlk Yardım Çantası + Gaz Dedektörü",
-    posDesc: "Sol Orta Geçiş Duvarı (X: 0.12–0.32m, Z: 3.30–3.62m, Y: 0.35–1.55m)",
+    posDesc: "Tüp: Giriş Köşesi (Personel Kapısı Yanı) • Battaniye: Patates Tezgahı Üstü Duvar • İlk Yardım: El Lavabosu Üstü",
     vendor: "HomePro / Thai Watsadu",
     why: "Bangkok Khet (สอ.4) gıda ruhsatı denetiminde müfettişin ilk baktığı zorunlu yangın ve LPG emniyet istasyonudur.",
     labelPos: [0.26, 1.55, 3.46]
@@ -1821,7 +1821,7 @@ const EXTRA_ITEMS = [
     short: "⏳ LİSTEDE YOK (Faz-2): 35 cm Bağımsız Sultan Köfte Izgarası Yeri",
     name: "⏳ ŞU AN 45 LİSTEDE YOK — FAZ-2'YE ERTELENDİ (#E4): Bağımsız 35 cm Tek Brülörlü Mini LPG Sultan Köfte Izgarası + Kırmızı Dana Levhası",
     dims: "35 × 45 × 22 cm Döküm LPG Izgara (~4.800 ฿) + Kırmızı HDPE & Spatula (~650 ฿)",
-    posDesc: "Sol Pişirme Hattı Ucu — Rezerv Alan (X: 0.16–0.62m, Z: 3.04–3.38m, Y: 0.85m)",
+    posDesc: "Faz-2: köfte açılınca paketleme tezgahının başına gelir (şimdilik çizilmedi)",
     vendor: "Champ / FryKing / Makro PRO",
     why: "NEDEN KOYDUK?: 22.11.2026 kararında Sultan Köftesi 2.–3. aya (Faz-2) ertelendiği için 45 kalemden çıkarılmıştı (çiğ dana yağı ekmek presine değmesin diye bağımsız olması şarttır). Açılış günü köfte satacaksan listeye şimdi eklemeliyiz; satmayacaksan Faz-1'de boş servis alanı kalır.",
     labelPos: [0.40, 1.02, 3.21]
@@ -1862,6 +1862,7 @@ const LAYOUT_XF = {
   "19-sink2": { rot: 90, cx: 0.48, cz: 9.34, dx: 0.99, dz: -1.74 },
   "19-greasetrap": { rot: 90, cx: 0.48, cz: 9.34, dx: 0.99, dz: -1.74 },
   "15-t4": { dz: -0.66 },
+  "14-trays": { dy: -0.66, dz: -0.30 },
   "16": { dy: 0.18 },
   "28-apron-hang": { dx: 1.0, dz: -0.62 },
   "30": { dz: -0.66 }, "31": { dz: -0.66 }, "36": { dz: -0.66 }, "37": { dz: -0.66 },
@@ -2318,11 +2319,52 @@ function buildItemGeometry(it) {
       sub("t1", "SUS304 Çelik Tezgah #1: Cama Sıfır Döner Ocağı Altı (80×75×70 cm)", "70 cm: şiş ustanın dirsek ile göğüs arası hizasına gelir; 113 cm'lik ocağın tepesi davlumbazın 14 cm altında kalır (85 cm'de davlumbaza çarpar).", [0.48, 0.56, 0.62], () => {
         addStainlessTable(opq, 0.12, 0.22, 0.86, 1.02, 0.70, 0.14);
       }, true);
-      sub("t2", "SUS304 Çelik Tezgah #2: Pişirme Hattı Tost Presi & Fritöz Altı (230×66×85 cm)", "Düz döküm tost presini, çift tank fritözü ve patates istasyonunu taşıyan alt raflı çelik tezgah.", [0.46, 0.90, 2.10], () => {
-        addStainlessTable(opq, 0.12, 1.12, 0.78, 3.40, 0.85, 0.16);
+      sub("t2", "SUS304 Çelik Tezgah #2: Pres, Fritöz, Patates & Paketleme Ucu (270×66×85 cm)", "Düz döküm tost presini, çift tank fritözü ve patates istasyonunu taşıyan alt raflı çelik tezgah.", [0.46, 0.90, 2.10], () => {
+        addStainlessTable(opq, 0.12, 1.12, 0.78, 3.80, 0.85, 0.16);
       });
       sub("t3", "SUS304 Çelik Tezgah #3: Ön Banko Benmari & POS Kasa Altı (230×64×85 cm)", "Ön bankonun arkasında sıcak benmariyi, para çekmecesini, POS ekranlarını ve alt rafta UPS'i taşıyan çelik tezgah.", [2.16, 0.90, 3.65], () => {
         addStainlessTable(opq, 1.85, 2.54, 2.49, 4.98, 0.85, 0.16);
+      });
+      sub("pack", "📦 Paketleme Tezgahı: Dürüm/Burger/Kızartma Kutusu İstifi + Sarma Alanı", "Presin ve patatesin hemen ardında; dürüm kâğıda sarılır, kutulanır, etiketlenir ve karşıdaki teslim rafına döner. Günlük kutu stoğu burada, ana stok arka odadaki raflarda.", [0.46, 1.25, 3.42], () => {
+        for (const z0 of [3.08, 3.17]) box([0.16, 0.85, z0], [0.43, 1.10, z0 + 0.07], [1,1,1,1], 0.05, { all: "brandBox" });
+        box([0.50, 0.85, 3.08], [0.62, 1.17, 3.20], [1,1,1,1], 0.05, { all: "brandBox" });
+        box([0.64, 0.85, 3.08], [0.76, 1.10, 3.16], [1,1,1,1], 0.05, { all: "brandBox" });
+        cyl([0.69, 0.85, 3.27], 0.03, 0.03, 0.20, [0.95, 0.96, 0.97, 0.9], 12);
+        box([0.40, 0.85, 3.40], [0.72, 0.853, 3.72], [0.95, 0.92, 0.84, 1]);
+        box([0.47, 0.853, 3.52], [0.73, 0.90, 3.59], [1,1,1,1], 0.05, { all: "brandBox" });
+        cyl([0.22, 0.85, 3.66], 0.05, 0.05, 0.05, [0.86, 0.14, 0.14, 1], 14);
+      }, true);
+      sub("paper-rack", "🧻 Duvar Rafı: 30×30 Dürüm Kâğıdı & 18×18 L-Cep", "Kâğıt eldeyken ikinci el boşta kalmasın diye sarma alanının hemen üstünde.", [0.20, 1.40, 3.40], () => {
+        box([0.09, 1.05, 3.06], [0.33, 1.08, 3.78], [0.80, 0.83, 0.87, 1]);
+        box([0.11, 1.08, 3.10], [0.31, 1.18, 3.40], [0.95, 0.92, 0.84, 1]);
+        box([0.12, 1.08, 3.46], [0.30, 1.15, 3.66], [0.97, 0.97, 0.96, 1]);
+        box([0.09, 1.38, 3.06], [0.33, 1.41, 3.78], [0.80, 0.83, 0.87, 1]);
+        cyl([0.10, 1.48, 3.12], 0.05, 0.05, 0.60, [0.82, 0.92, 0.98, 0.75], 12, "y");
+      });
+      sub("under-t2", "🗄️ Pişirme Tezgahı Altı: Lavaş & Tombik Kapaklı Kutuları, Yedek Yağ, Kutu Kolileri", "Presin altında ekmek, patatesin altında yedek kızartma yağı, paketlemenin altında kutu ve poşet kolileri.", [0.46, 0.62, 2.40], () => {
+        for (const x0 of [0.16, 0.46]) {
+          box([x0, 0.19, 1.18], [x0 + 0.28, 0.34, 1.62], [0.92, 0.94, 0.96, 0.85]);
+          box([x0 - 0.005, 0.34, 1.175], [x0 + 0.285, 0.36, 1.625], [0.20, 0.55, 0.85, 1]);
+        }
+        box([0.18, 0.19, 2.46], [0.42, 0.52, 2.72], [0.95, 0.80, 0.15, 1]);
+        cyl([0.60, 0.19, 2.60], 0.09, 0.09, 0.20, [0.96, 0.96, 0.97, 1], 14);
+        box([0.16, 0.19, 3.08], [0.74, 0.55, 3.40], [0.76, 0.56, 0.36, 1]);
+        box([0.16, 0.19, 3.44], [0.74, 0.45, 3.76], [0.72, 0.52, 0.32, 1]);
+      });
+      sub("under-t3", "🗄️ Banko Altı: Kraft Kaseler, Sos Kapları, Çatal-Peçete & Kurye Poşetleri", "Benmarinin altında box kaseleri, kasanın altında sos kabı ve çatal-peçete, teslim rafının altında servis tepsileri ve kurye poşetleri.", [2.17, 0.62, 3.60], () => {
+        box([1.90, 0.19, 2.60], [2.44, 0.52, 3.20], [0.76, 0.56, 0.36, 1]);
+        box([1.92, 0.52, 2.62], [2.42, 0.56, 3.18], [0.92, 0.94, 0.96, 0.9]);
+        box([1.90, 0.19, 3.26], [2.16, 0.45, 3.88], [0.96, 0.96, 0.97, 1]);
+        box([2.18, 0.19, 3.26], [2.44, 0.40, 3.88], [0.72, 0.52, 0.32, 1]);
+        box([2.22, 0.19, 4.30], [2.44, 0.40, 4.92], [0.78, 0.58, 0.38, 1]);
+      });
+      sub("under-t1", "🗄️ Döner Tezgahı Altı: Yedek Kesme Bıçakları & GN Küvetler", "Döner ocağının altı boş kalmasın diye yedek parçalar.", [0.50, 0.40, 0.62], () => {
+        box([0.20, 0.17, 0.35], [0.53, 0.30, 0.88], [0.80, 0.83, 0.87, 1]);
+        box([0.58, 0.17, 0.40], [0.80, 0.24, 0.60], [0.15, 0.15, 0.18, 1]);
+      });
+      sub("courier-check", "🏷️ Kurye Son Kontrol: Kilit Etiketi Rulosu + Poşet", "Paket poşete girer, ağzı kırmızı kilit etiketiyle mühürlenir, teslim rafına konur.", [2.04, 1.05, 4.80], () => {
+        cyl([1.98, 0.85, 4.76], 0.06, 0.06, 0.05, [0.86, 0.14, 0.14, 1], 14);
+        box([2.05, 0.85, 4.70], [2.18, 0.90, 4.92], [0.78, 0.58, 0.38, 1]);
       });
       sub("t4", "SUS304 Çelik Tezgah #4: Arka Çiğ Tavuk Marinasyon & Şiş Dizim Tezgahı (138×70×85 cm)", "Arka hazırlık odasında çiğ tavuk açma, yoğurma ve bilyalı sehpada şiş dizme tezgahı.", [0.48, 0.90, 7.25], () => {
         addStainlessTable(opq, 0.14, 6.58, 0.82, 7.96, 0.85, 0.16);
@@ -2522,14 +2564,15 @@ function buildItemGeometry(it) {
     }
     case 27: {
       sub("ext", "🧯 15 lb Yangın Tüpü + 2× Fritöz Yağ Yangını Battaniyesi (Fire Blanket)", "Genel yangın için tüp; fritöz yağ yangınında su/tüp yerine battaniye ile boğulur.", [0.22, 0.86, 3.46], () => {
-        cyl([0.20, 0.28, 3.36], 0.085, 0.085, 0.52, [0.86, 0.12, 0.12, 1], 14);
-        box([0.09, 0.62, 3.50], [0.15, 0.92, 3.62], [0.82, 0.10, 0.10, 1]);
-        box([0.09, 0.95, 3.50], [0.15, 1.15, 3.62], [0.82, 0.10, 0.10, 1]);
+        cyl([1.62, 0.0, 0.20], 0.085, 0.085, 0.52, [0.86, 0.12, 0.12, 1], 14);
+        cyl([1.62, 0.52, 0.20], 0.025, 0.025, 0.08, [0.15, 0.15, 0.17, 1], 8);
+        box([0.09, 1.10, 2.72], [0.15, 1.40, 2.84], [0.82, 0.10, 0.10, 1]);
+        box([0.09, 1.43, 2.72], [0.15, 1.63, 2.84], [0.82, 0.10, 0.10, 1]);
       }, true);
       sub("firstaid", "➕ Duvar Tipi İlk Yardım Dolabı & Sesli LPG Gaz Kaçak Dedektörü", "Yanık/kesik ilk yardım seti ve zemine yakın LPG gaz alarm sensörü.", [0.22, 1.54, 3.47], () => {
-        box([0.09, 1.18, 3.34], [0.22, 1.48, 3.60], [0.96, 0.97, 0.98, 1]);
-        box([0.215, 1.28, 3.45], [0.225, 1.38, 3.49], [0.12, 0.68, 0.32, 1], 0.3);
-        box([0.215, 1.31, 3.42], [0.225, 1.35, 3.52], [0.12, 0.68, 0.32, 1], 0.3);
+        box([0.09, 1.18, 3.89], [0.22, 1.48, 4.15], [0.96, 0.97, 0.98, 1]);
+        box([0.215, 1.28, 4.00], [0.225, 1.38, 4.04], [0.12, 0.68, 0.32, 1], 0.3);
+        box([0.215, 1.31, 3.97], [0.225, 1.35, 4.07], [0.12, 0.68, 0.32, 1], 0.3);
       });
       break;
     }
@@ -2842,8 +2885,6 @@ const extraVerts = [];
     label: EXTRA_ITEMS[3].short, subWhy: EXTRA_ITEMS[3].why, labelPos: EXTRA_ITEMS[3].labelPos,
     isMissing: true, isPrimary: true
   }, () => {
-    addBox(extraVerts, [0.18, 0.852, 3.04], [0.62, 0.92, 3.38], [0.28, 0.22, 0.20, 1]);
-    addBox(extraVerts, [0.20, 0.92, 3.06], [0.60, 0.94, 3.36], [0.85, 0.28, 0.12, 1], 0.35);
   });
 
   // E5: Storefront Aluminum Mullions & Door Handle (Fit-Out)

@@ -649,7 +649,7 @@ function drawProceduralAtlas() {
     actx.fillText("รับชำระ • 357 ฿", rx + 20, y + 373);
   }
 
-  // 6. 11.6" HDMI Customer & Queue Screen (/musteri.html)
+  // 6. 11.6" HDMI Customer Order Screen (/musteri.html) — sepet + toplam, sıra numarası yok
   {
     const [x, y, w, h] = TILES.posCust;
     actx.fillStyle = "#180e0a"; actx.fillRect(x, y, w, h);
@@ -660,12 +660,9 @@ function drawProceduralAtlas() {
     actx.fillText("1× Classic Paşa Wrap ......... 149 ฿", x + 16, y + 72);
     actx.fillText("1× Cheese Dönerburger ...... 169 ฿", x + 16, y + 100);
     actx.fillText("1× Frothy Istanbul Ayran ..... 39 ฿", x + 16, y + 128);
-    actx.fillStyle = "#16a34a"; actx.fillRect(x + 14, y + 154, 190, 96);
-    actx.fillStyle = "#fff"; actx.font = "900 14px sans-serif"; actx.fillText("READY TO COLLECT", x + 26, y + 180);
-    actx.font = "900 38px sans-serif"; actx.fillText("#042", x + 55, y + 230);
-    actx.fillStyle = "#ea580c"; actx.fillRect(x + 216, y + 154, 190, 96);
-    actx.fillStyle = "#fff"; actx.font = "900 14px sans-serif"; actx.fillText("TOTAL DUE", x + 265, y + 180);
-    actx.font = "900 34px sans-serif"; actx.fillText("357 ฿", x + 262, y + 228);
+    actx.fillStyle = "#ea580c"; actx.fillRect(x + 14, y + 154, w - 28, 96);
+    actx.fillStyle = "#fff"; actx.font = "900 16px sans-serif"; actx.fillText("TOTAL DUE", x + 34, y + 210);
+    actx.font = "900 44px sans-serif"; actx.fillText("357 ฿", x + 220, y + 218);
   }
 
   // 7. Galaxy Tab A9 8.7" GrabFood / LINE MAN Tablet
@@ -1018,7 +1015,7 @@ const ITEMS = [
     dims: "จอแคชเชียร์ 15.6 นิ้ว + จอลูกค้า 11.6 นิ้ว + แท็บเล็ต Grab 8.7 นิ้ว + Beam Bolt+ + ลิ้นชักเก็บเงิน 41cm",
     posDesc: "จุดแคชเชียร์ที่เคาน์เตอร์หน้าร้าน (X: 1.86–2.50m, Z: 3.45–4.48m, Y: 0.85–1.35m)",
     vendor: "JIB / Advice + Beam Checkout Thailand + Shopee Mall",
-    why: "ชุดจำลองฮาร์ดแวร์จริงที่เราจะซื้อแบบตรงทุกชิ้น: ฝั่งแคชเชียร์คือหน้าจอขายด่วนแบบใหม่ที่ลื่นไหลของเราบนจอ 15.6 นิ้ว ฝั่งลูกค้าคือจอคิว /musteri.html ขนาด 11.6 นิ้ว ด้านข้างมีแท็บเล็ต GrabFood สีเขียว ด้านหน้ามีเครื่อง Beam Bolt+ พร้อม QR PromptPay เครื่องพิมพ์ใบเสร็จ Xprinter และลิ้นชักเก็บเงิน WORREX!",
+    why: "ชุดจำลองฮาร์ดแวร์จริงที่เราจะซื้อแบบตรงทุกชิ้น: ฝั่งแคชเชียร์คือหน้าจอขายด่วนแบบใหม่ที่ลื่นไหลของเราบนจอ 15.6 นิ้ว ฝั่งลูกค้าคือจอแสดงออเดอร์ /musteri.html ขนาด 11.6 นิ้ว ด้านข้างมีแท็บเล็ต GrabFood สีเขียว ด้านหน้ามีเครื่อง Beam Bolt+ พร้อม QR PromptPay เครื่องพิมพ์ใบเสร็จ Xprinter และลิ้นชักเก็บเงิน WORREX!",
     labelPos: [2.18, 1.44, 3.95]
   },
   {
@@ -2310,10 +2307,9 @@ function buildItemGeometry(it) {
         box([2.06, 0.95, 3.89], [2.18, 1.08, 3.97], [0.16, 0.18, 0.22, 1]);
         screen(2.04, 1.16, 3.93, 0.39, 0.25, 0.022, -Math.PI / 2, -0.34, [0.10, 0.12, 0.15, 1], "posCashier", 0.62);
       }, true);
-      sub("pos-cust", "📺 จอลูกค้า HDMI IPS 11.6 นิ้ว แสดงตะกร้าและเรียกคิว (/musteri.html)", "จอที่ 2 หันหาลูกค้า: แสดงสินค้าในตะกร้า ยอดรวม และการเรียกคิว 「READY TO COLLECT #042」 (~2,190 ฿) ยกขึ้นบนเสาสูง 1.6–1.8 m เพื่อให้คนที่นั่งโต๊ะและคนท้ายแถวมองเห็นหมายเลข 'พร้อมรับ' ได้", [2.35, 1.95, 3.93], () => {
-        box([2.24, 0.95, 3.89], [2.31, 0.97, 3.97], [0.16, 0.18, 0.22, 1]);
-        box([2.26, 0.97, 3.915], [2.29, 1.63, 3.945], [0.16, 0.18, 0.22, 1]);
-        screen(2.31, 1.73, 3.93, 0.29, 0.19, 0.020, Math.PI / 2, 0, [0.12, 0.10, 0.10, 1], "posCust", 0.62);
+      sub("pos-cust", "📺 11.6\" HDMI IPS Müşteri Sipariş Ekranı (Tezgâhta, /musteri.html)", "จอที่ 2 หันหาลูกค้า: แสดงรายการในตะกร้าและยอดรวมขณะแคชเชียร์กดสั่ง ลูกค้าตรวจออเดอร์ก่อนจ่ายเงิน (~2,190 ฿) วางระดับเคาน์เตอร์ เอียงหาลูกค้า ไม่มีจอเรียกคิว: ร้าน 40 m² เรียกออเดอร์ที่พร้อมด้วยเสียง หรือยกถาดไปเสิร์ฟที่โต๊ะ", [2.35, 1.28, 3.93], () => {
+        box([2.24, 0.95, 3.90], [2.30, 1.07, 3.96], [0.16, 0.18, 0.22, 1]);
+        screen(2.33, 1.13, 3.93, 0.29, 0.19, 0.020, Math.PI / 2, -0.24, [0.12, 0.10, 0.10, 1], "posCust", 0.62);
       });
       sub("grab-tab", "📱 Samsung Galaxy Tab A9 (8.7 นิ้ว) — แท็บเล็ตรับออเดอร์ไรเดอร์ GrabFood & LINE MAN", "จัดการเสียงแจ้งเตือนและออเดอร์จากแอปเดลิเวอรีบนหน้าจอแยก โดยไม่ทำให้ POS หลักค้าง (~4,290 ฿).", [1.97, 1.12, 4.26], () => {
         box([1.98, 0.85, 4.22], [2.08, 0.94, 4.30], [0.20, 0.22, 0.26, 1]);

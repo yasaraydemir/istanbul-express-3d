@@ -649,7 +649,7 @@ function drawProceduralAtlas() {
     actx.fillText("TAHSİL ET • 357 ฿", rx + 20, y + 373);
   }
 
-  // 6. 11.6" HDMI Customer & Queue Screen (/musteri.html)
+  // 6. 11.6" HDMI Customer Order Screen (/musteri.html) — sepet + toplam, sıra numarası yok
   {
     const [x, y, w, h] = TILES.posCust;
     actx.fillStyle = "#180e0a"; actx.fillRect(x, y, w, h);
@@ -660,12 +660,9 @@ function drawProceduralAtlas() {
     actx.fillText("1× Classic Paşa Wrap ......... 149 ฿", x + 16, y + 72);
     actx.fillText("1× Cheese Dönerburger ...... 169 ฿", x + 16, y + 100);
     actx.fillText("1× Frothy Istanbul Ayran ..... 39 ฿", x + 16, y + 128);
-    actx.fillStyle = "#16a34a"; actx.fillRect(x + 14, y + 154, 190, 96);
-    actx.fillStyle = "#fff"; actx.font = "900 14px sans-serif"; actx.fillText("READY TO COLLECT", x + 26, y + 180);
-    actx.font = "900 38px sans-serif"; actx.fillText("#042", x + 55, y + 230);
-    actx.fillStyle = "#ea580c"; actx.fillRect(x + 216, y + 154, 190, 96);
-    actx.fillStyle = "#fff"; actx.font = "900 14px sans-serif"; actx.fillText("TOTAL DUE", x + 265, y + 180);
-    actx.font = "900 34px sans-serif"; actx.fillText("357 ฿", x + 262, y + 228);
+    actx.fillStyle = "#ea580c"; actx.fillRect(x + 14, y + 154, w - 28, 96);
+    actx.fillStyle = "#fff"; actx.font = "900 16px sans-serif"; actx.fillText("TOTAL DUE", x + 34, y + 210);
+    actx.font = "900 44px sans-serif"; actx.fillText("357 ฿", x + 220, y + 218);
   }
 
   // 7. Galaxy Tab A9 8.7" GrabFood / LINE MAN Tablet
@@ -1018,7 +1015,7 @@ const ITEMS = [
     dims: "15.6\" Kasiyer + 11.6\" Müşteri + 8.7\" Grab Tablet + Beam Bolt+ + 41cm Çekmece",
     posDesc: "Ön Banko Kasa İstasyonu (X: 1.86–2.50m, Z: 3.45–4.48m, Y: 0.85–1.35m)",
     vendor: "JIB / Advice + Beam Checkout Thailand + Shopee Mall",
-    why: "Alacağımız gerçek donanımın birebir modeli: Kasiyer tarafında 15.6\" ekranda yeni glutensiz hızlı kasa arayüzümüz, müşteri tarafında 11.6\" /musteri.html sıra ekranı, yanda yeşil GrabFood tableti, önde PromptPay QR'lı Beam Bolt+ terminali, fişi çıkan Xprinter ve WORREX çekmece!",
+    why: "Alacağımız gerçek donanımın birebir modeli: Kasiyer tarafında 15.6\" ekranda yeni glutensiz hızlı kasa arayüzümüz, müşteri tarafında 11.6\" /musteri.html sipariş ekranı, yanda yeşil GrabFood tableti, önde PromptPay QR'lı Beam Bolt+ terminali, fişi çıkan Xprinter ve WORREX çekmece!",
     labelPos: [2.18, 1.44, 3.95]
   },
   {
@@ -2310,10 +2307,9 @@ function buildItemGeometry(it) {
         box([2.06, 0.95, 3.89], [2.18, 1.08, 3.97], [0.16, 0.18, 0.22, 1]);
         screen(2.04, 1.16, 3.93, 0.39, 0.25, 0.022, -Math.PI / 2, -0.34, [0.10, 0.12, 0.15, 1], "posCashier", 0.62);
       }, true);
-      sub("pos-cust", "📺 11.6\" HDMI IPS Müşteri Sepet & Sıra Çağrı Ekranı (/musteri.html)", "Müşteriye dönük 2. ekran: sepetteki ürünleri, toplam tutarı ve 'READY TO COLLECT #042' sıra çağrısını gösterir (~2.190 ฿). Direkle 1,6–1,8 m'ye kaldırıldı: masadan ve kuyruğun arkasından 'hazır' numarası görünsün.", [2.35, 1.95, 3.93], () => {
-        box([2.24, 0.95, 3.89], [2.31, 0.97, 3.97], [0.16, 0.18, 0.22, 1]);
-        box([2.26, 0.97, 3.915], [2.29, 1.63, 3.945], [0.16, 0.18, 0.22, 1]);
-        screen(2.31, 1.73, 3.93, 0.29, 0.19, 0.020, Math.PI / 2, 0, [0.12, 0.10, 0.10, 1], "posCust", 0.62);
+      sub("pos-cust", "📺 11.6\" HDMI IPS Müşteri Sipariş Ekranı (Tezgâhta, /musteri.html)", "Müşteriye dönük 2. ekran: kasiyer ürünü girerken sepeti ve toplam tutarı gösterir; müşteri siparişini ödemeden önce kontrol eder (~2.190 ฿). Tezgâh hizasında, müşteriye eğik. Sıra numarası ekranı yok: 40 m² dükkânda hazır sipariş sesle çağrılır ya da tepsiyle masaya götürülür.", [2.35, 1.28, 3.93], () => {
+        box([2.24, 0.95, 3.90], [2.30, 1.07, 3.96], [0.16, 0.18, 0.22, 1]);
+        screen(2.33, 1.13, 3.93, 0.29, 0.19, 0.020, Math.PI / 2, -0.24, [0.12, 0.10, 0.10, 1], "posCust", 0.62);
       });
       sub("grab-tab", "📱 Samsung Galaxy Tab A9 (8.7\") — GrabFood & LINE MAN Kurye Sipariş Tableti", "Kurye uygulamalarının zilini ve siparişlerini ana POS'u kilitlemeden ayrı ekranda yönetir (~4.290 ฿).", [1.97, 1.12, 4.26], () => {
         box([1.98, 0.85, 4.22], [2.08, 0.94, 4.30], [0.20, 0.22, 0.26, 1]);

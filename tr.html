@@ -2372,21 +2372,25 @@ function buildItemGeometry(it) {
       sub("t3", "SUS304 Çelik Tezgah #3: Ön Banko Benmari & POS Kasa Altı (230×64×85 cm)", "Ön bankonun arkasında sıcak benmariyi, para çekmecesini, POS ekranlarını ve alt rafta UPS'i taşıyan çelik tezgah.", [2.16, 0.90, 3.65], () => {
         addStainlessTable(opq, 1.85, 2.54, 2.49, 4.98, 0.85, 0.16);
       });
-      sub("pack", "📦 Paketleme Tezgahı: Dürüm/Burger/Kızartma Kutusu İstifi + Sarma Alanı", "Presin ve patatesin hemen ardında; dürüm kâğıda sarılır, kutulanır, etiketlenir ve karşıdaki teslim rafına döner. Günlük kutu stoğu burada, ana stok arka odadaki raflarda.", [0.46, 1.25, 3.42], () => {
-        for (const z0 of [3.08, 3.17]) box([0.16, 0.85, z0], [0.43, 1.10, z0 + 0.07], [1,1,1,1], 0.05, { all: "brandBox" });
-        box([0.50, 0.85, 3.08], [0.62, 1.17, 3.20], [1,1,1,1], 0.05, { all: "brandBox" });
-        box([0.64, 0.85, 3.08], [0.76, 1.10, 3.16], [1,1,1,1], 0.05, { all: "brandBox" });
-        cyl([0.69, 0.85, 3.27], 0.03, 0.03, 0.20, [0.95, 0.96, 0.97, 0.9], 12);
-        box([0.40, 0.85, 3.40], [0.72, 0.853, 3.72], [0.95, 0.92, 0.84, 1]);
-        box([0.47, 0.853, 3.52], [0.73, 0.90, 3.59], [1,1,1,1], 0.05, { all: "brandBox" });
-        cyl([0.22, 0.85, 3.66], 0.05, 0.05, 0.05, [0.86, 0.14, 0.14, 1], 14);
+      sub("pack", "📦 Paketleme Tezgahı: Boş Sarma Alanı + Etiket Makinesi", "Tezgah üstü yalnız sarma için boş kalır: dürüm kâğıda sarılır, rafın alt katındaki kutuya girer, etiket makinesinden kilit etiketi alır ve karşıdaki teslim rafına döner.", [0.56, 1.05, 3.50], () => {
+        box([0.40, 0.85, 3.30], [0.72, 0.853, 3.70], [0.95, 0.92, 0.84, 1]);
+        box([0.53, 0.853, 3.37], [0.595, 0.901, 3.635], [1,1,1,1], 0.05, { all: "brandBox" });
+        box([0.16, 0.85, 3.64], [0.30, 0.95, 3.77], [0.14, 0.15, 0.18, 1]);
+        cyl([0.17, 0.905, 3.705], 0.04, 0.04, 0.12, [0.86, 0.14, 0.14, 1], 14, "x");
       }, true);
-      sub("paper-rack", "🧻 Duvar Rafı: 30×30 Dürüm Kâğıdı & 18×18 L-Cep", "Kâğıt eldeyken ikinci el boşta kalmasın diye sarma alanının hemen üstünde.", [0.20, 1.40, 3.40], () => {
-        box([0.09, 1.05, 3.06], [0.33, 1.08, 3.78], [0.80, 0.83, 0.87, 1]);
-        box([0.11, 1.08, 3.10], [0.31, 1.18, 3.40], [0.95, 0.92, 0.84, 1]);
-        box([0.12, 1.08, 3.46], [0.30, 1.15, 3.66], [0.97, 0.97, 0.96, 1]);
-        box([0.09, 1.38, 3.06], [0.33, 1.41, 3.78], [0.80, 0.83, 0.87, 1]);
-        cyl([0.10, 1.48, 3.12], 0.05, 0.05, 0.60, [0.82, 0.92, 0.98, 0.75], 12, "y");
+      sub("paper-rack", "🧻 2 Katlı Duvar Rafı: Katlanmış Kutular + Dürüm Kâğıdı & L-Cep", "Alt katta katlanmış dürüm, burger ve kızartma kutuları düz istif; üst katta 30×30 dürüm kâğıdı, 18×18 L-cep ve sos kabı kolonu. Günlük stok burada, ana stok arka odadaki raflarda.", [0.22, 1.62, 3.42], () => {
+        const st = [0.80, 0.83, 0.87, 1];
+        for (const y of [1.05, 1.42]) box([0.09, y, 3.06], [0.36, y + 0.025, 3.78], st);
+        for (const z of [3.06, 3.76]) box([0.09, 1.05, z], [0.36, 1.445, z + 0.02], st);
+        for (const x0 of [0.115, 0.19, 0.265]) for (let k = 0; k < 3; k++) {
+          box([x0, 1.075 + k * 0.049, 3.10], [x0 + 0.065, 1.123 + k * 0.049, 3.365], [1,1,1,1], 0.05, { all: "brandBox" });
+        }
+        for (let k = 0; k < 2; k++) box([0.12, 1.075 + k * 0.081, 3.42], [0.24, 1.155 + k * 0.081, 3.54], [1,1,1,1], 0.05, { all: "brandBox" });
+        for (let k = 0; k < 2; k++) box([0.25, 1.075 + k * 0.076, 3.42], [0.35, 1.150 + k * 0.076, 3.54], [1,1,1,1], 0.05, { top: "fries", all: "brandBox" });
+        box([0.10, 1.075, 3.58], [0.34, 1.12, 3.72], [0.76, 0.56, 0.36, 1]);
+        box([0.09, 1.445, 3.10], [0.35, 1.53, 3.40], [0.95, 0.92, 0.84, 1]);
+        box([0.13, 1.445, 3.46], [0.31, 1.51, 3.64], [0.97, 0.97, 0.96, 1]);
+        cyl([0.10, 1.48, 3.71], 0.03, 0.03, 0.22, [0.95, 0.96, 0.97, 0.9], 12, "x");
       });
       sub("under-t2", "🗄️ Pişirme Tezgahı Altı: Lavaş & Tombik Kapaklı Kutuları, Yedek Yağ, Kutu Kolileri", "Presin altında ekmek, patatesin altında yedek kızartma yağı, paketlemenin altında kutu ve poşet kolileri.", [0.46, 0.62, 2.40], () => {
         for (const x0 of [0.16, 0.46]) {

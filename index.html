@@ -4,7 +4,7 @@
   <meta name="robots" content="noindex, nofollow">
   <script>(function(){try{var s=localStorage.getItem("ie3d_lang"),L=document.documentElement.lang;if(s&&s!==L){location.replace(s==="tr"?"tr.html":"index.html");}}catch(e){}})();</script>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>ISTANBUL EXPRESS — แผนผังร้าน 3D ขนาด 40 m² (5×8 m)</title>
   <style>
     :root {
@@ -251,6 +251,48 @@
     .lang-switch { display:inline-flex; margin-left:10px; border:1px solid var(--border); border-radius:7px; overflow:hidden; vertical-align:middle; }
   .lang-switch a { padding:3px 10px; font-weight:800; font-size:12px; color:var(--muted); text-decoration:none; }
   .lang-switch a.on { background:#ea580c; color:#fff; }
+  /* ---- Gövde düzeni (masaüstü + mobil) ---- */
+  body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+  .app-shell { flex: 1 1 auto; height: auto; min-height: 0; }
+  /* ---- Dokunmatik kontroller ---- */
+  #touchUi { display: none; }
+  body.is-touch #touchUi { display: block; }
+  body.is-touch #glCanvas { touch-action: none; }
+  body.is-touch .hud-wasd, body.is-touch #btnFpsLock { display: none !important; }
+  #joyBase { position: absolute; right: 18px; bottom: 18px; width: 132px; height: 132px; border-radius: 50%;
+    background: rgba(15,23,42,0.55); border: 2px solid rgba(251,146,60,0.75); box-shadow: inset 0 0 18px rgba(0,0,0,0.5);
+    z-index: 30; touch-action: none; }
+  #joyBase::before, #joyBase::after { position: absolute; left: 50%; transform: translateX(-50%); color: #fb923c; font-size: 12px; opacity: 0.85; }
+  #joyBase::before { content: "▲"; top: 5px; }
+  #joyBase::after { content: "▼"; bottom: 5px; }
+  #joyKnob { position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fdba74, #ea580c 60%, #9a3412); box-shadow: 0 4px 12px rgba(0,0,0,0.55); pointer-events: none; }
+  #joyUpDown { position: absolute; right: 162px; bottom: 26px; display: flex; flex-direction: column; gap: 10px; z-index: 30; }
+  #joyUpDown button { width: 50px; height: 50px; border-radius: 12px; background: rgba(15,23,42,0.62); border: 2px solid rgba(148,163,184,0.65);
+    color: #fff; font-size: 18px; touch-action: none; }
+  #joyUpDown button:active { background: #ea580c; }
+  #tapToast { position: absolute; left: 50%; top: 10px; transform: translate(-50%, -20px); opacity: 0; transition: 0.2s;
+    background: rgba(11,17,32,0.93); border: 1px solid #fb923c; color: #fff; padding: 8px 12px; border-radius: 10px;
+    font-weight: 800; font-size: 13px; max-width: 88%; text-align: center; z-index: 31; pointer-events: none; }
+  #tapToast.on { opacity: 1; transform: translate(-50%, 0); }
+  #tapToast small { display: block; font-weight: 600; color: #fcd34d; font-size: 11px; margin-top: 3px; }
+  @media (max-width: 760px) {
+    .topbar { padding: 6px 8px; gap: 6px; }
+    .topbar div[style*="font-size:11.5px"] { display: none; }
+    .topbar > div:last-child { flex-wrap: nowrap !important; overflow-x: auto; width: 100%; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .topbar > div:last-child::-webkit-scrollbar, .subbar > div::-webkit-scrollbar { display: none; }
+    .btn-chip { white-space: nowrap; padding: 8px 11px; flex: 0 0 auto; }
+    .subbar { padding: 5px 8px; flex-direction: column; align-items: stretch; gap: 5px; }
+    .subbar > div { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; }
+    .z-btn { white-space: nowrap; flex: 0 0 auto; padding: 6px 10px; }
+    .subbar label { white-space: nowrap; flex: 0 0 auto; }
+    .app-shell { grid-template-columns: 1fr !important; grid-template-rows: 62% 38% !important; }
+    .side-panel { border-left: none; border-top: 1px solid var(--border); overflow-y: auto; }
+    body.is-touch .hud-legend { display: none; }
+    .hud-legend { font-size: 10px; max-width: 52%; padding: 6px 8px; left: 8px; bottom: 8px; }
+    #posReadout { display: none; }
+    .pin-label { font-size: 10px; }
+  }
 </style>
 </head>
 <body>
@@ -324,6 +366,11 @@
       <canvas id="glCanvas"></canvas>
       <div id="labelsLayer"></div>
       <div id="crosshair"></div>
+      <div id="touchUi">
+        <div id="joyBase"><div id="joyKnob"></div></div>
+        <div id="joyUpDown"><button id="btnUp" aria-label="up">▲</button><button id="btnDown" aria-label="down">▼</button></div>
+        <div id="tapToast"></div>
+      </div>
 
       <!-- Bottom-Left Scale & Status -->
       <div class="hud-legend">
@@ -3142,6 +3189,13 @@ function stepWasdMovement(dt) {
     walk.pos[1] = Math.max(0.14,  Math.min(3.55, walk.pos[1] + (my / ml) * speed));
     walk.pos[2] = Math.max(-2.95, Math.min(7.86, walk.pos[2] + (mz / ml) * speed));
   }
+  if (joy.active || joy.v) {
+    const js = 2.1 * dt, f = -joy.y, s = joy.x;
+    const jx = Math.sin(walk.yaw) * f + rx * s, jz = Math.cos(walk.yaw) * f + rz * s;
+    walk.pos[0] = Math.max(-1.15, Math.min(6.15, walk.pos[0] + jx * js));
+    walk.pos[2] = Math.max(-2.95, Math.min(7.86, walk.pos[2] + jz * js));
+    walk.pos[1] = Math.max(0.14, Math.min(3.55, walk.pos[1] + joy.v * js * 0.8));
+  }
 }
 
 let dragBtn = -1, lastX = 0, lastY = 0, downX = 0, downY = 0;
@@ -3223,6 +3277,96 @@ canvas.addEventListener("wheel", (e) => {
     orbit.goalRadius = Math.max(0.85, Math.min(20.0, orbit.goalRadius * (e.deltaY > 0 ? 1.10 : 0.90)));
   }
 }, { passive: false });
+
+// ---- Dokunmatik: joystick, bakış, yakınlaştırma, dokunarak seçme ----
+const IS_TOUCH = ("ontouchstart" in window) || (navigator.maxTouchPoints || 0) > 0;
+if (IS_TOUCH) document.body.classList.add("is-touch");
+const joy = { active: false, x: 0, y: 0, v: 0, id: null };
+const TOAST_HINT = "ดูรายละเอียดในแผงด้านล่าง ↓";
+(function () {
+  const base = document.getElementById("joyBase"), knob = document.getElementById("joyKnob");
+  const R = 46;
+  const setKnob = (x, y) => { knob.style.transform = `translate(${x * R}px, ${y * R}px)`; };
+  const upd = (t) => {
+    const r = base.getBoundingClientRect();
+    let x = (t.clientX - (r.left + r.width / 2)) / R, y = (t.clientY - (r.top + r.height / 2)) / R;
+    const m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m; }
+    joy.x = x; joy.y = y; setKnob(x, y);
+  };
+  const toWalk = () => { if (navMode !== "walk") enterWalkModeFromCurrent(false); };
+  base.addEventListener("touchstart", (e) => { e.preventDefault(); const t = e.changedTouches[0]; joy.id = t.identifier; joy.active = true; toWalk(); upd(t); }, { passive: false });
+  base.addEventListener("touchmove", (e) => { e.preventDefault(); for (const t of e.changedTouches) if (t.identifier === joy.id) upd(t); }, { passive: false });
+  const end = (e) => { for (const t of e.changedTouches) if (t.identifier === joy.id) { joy.active = false; joy.x = joy.y = 0; joy.id = null; setKnob(0, 0); } };
+  base.addEventListener("touchend", end); base.addEventListener("touchcancel", end);
+  const hold = (id, v) => {
+    const b = document.getElementById(id);
+    b.addEventListener("touchstart", (e) => { e.preventDefault(); toWalk(); joy.v = v; }, { passive: false });
+    const off = () => { joy.v = 0; };
+    b.addEventListener("touchend", off); b.addEventListener("touchcancel", off);
+  };
+  hold("btnUp", 1); hold("btnDown", -1);
+
+  let t1 = null, pinch = null, tap = null;
+  window.addEventListener("touchstart", () => { window.__ieTouched = true; }, { capture: true, passive: true });
+  canvas.addEventListener("touchstart", (e) => {
+    e.preventDefault();
+    if (e.touches.length === 1) {
+      const t = e.touches[0];
+      t1 = { x: t.clientX, y: t.clientY }; tap = { x: t.clientX, y: t.clientY, time: performance.now() };
+      pointerInStage = true; pointerClientX = t.clientX; pointerClientY = t.clientY;
+    } else if (e.touches.length === 2) {
+      const a = e.touches[0], b = e.touches[1];
+      pinch = { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), cx: (a.clientX + b.clientX) / 2, cy: (a.clientY + b.clientY) / 2 };
+      t1 = null; tap = null;
+    }
+  }, { passive: false });
+  canvas.addEventListener("touchmove", (e) => {
+    e.preventDefault();
+    if (e.touches.length === 1 && t1) {
+      const t = e.touches[0], dx = t.clientX - t1.x, dy = t.clientY - t1.y;
+      t1 = { x: t.clientX, y: t.clientY };
+      if (tap && Math.hypot(t.clientX - tap.x, t.clientY - tap.y) > 8) tap = null;
+      if (navMode === "walk") {
+        walk.yaw -= dx * 0.006;
+        walk.pitch = Math.max(-1.42, Math.min(1.42, walk.pitch - dy * 0.005));
+      } else {
+        orbit.goalTheta -= dx * 0.008;
+        orbit.goalPhi = Math.max(0.08, Math.min(1.52, orbit.goalPhi - dy * 0.008));
+      }
+    } else if (e.touches.length === 2 && pinch) {
+      const a = e.touches[0], b = e.touches[1];
+      const d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), cx = (a.clientX + b.clientX) / 2, cy = (a.clientY + b.clientY) / 2;
+      const k = pinch.d / Math.max(d, 1);
+      if (navMode === "walk") {
+        walk.fovDeg = Math.max(22, Math.min(80, walk.fovDeg * k));
+      } else {
+        orbit.goalRadius = Math.max(0.85, Math.min(20, orbit.goalRadius * k));
+        const ps = orbit.goalRadius * 0.0018, st = Math.sin(orbit.goalTheta), ct = Math.cos(orbit.goalTheta), mx = cx - pinch.cx, my = cy - pinch.cy;
+        orbit.goalTarget[0] -= (ct * mx - st * my) * ps;
+        orbit.goalTarget[2] += (st * mx + ct * my) * ps;
+      }
+      pinch = { d, cx, cy };
+    }
+  }, { passive: false });
+  canvas.addEventListener("touchend", (e) => {
+    if (tap && e.touches.length === 0 && performance.now() - tap.time < 350) {
+      setTimeout(() => { if (hoveredSub) selectSubPart(hoveredSub, navMode === "orbit"); pointerInStage = false; hoveredSub = null; }, 90);
+    }
+    if (e.touches.length === 0) { t1 = null; pinch = null; tap = null; }
+  }, { passive: false });
+
+  if (IS_TOUCH) {
+    const _sel = selectSubPart;
+    selectSubPart = function (sp, fly, pulse) {
+      _sel(sp, fly, pulse);
+      const el = document.getElementById("tapToast");
+      if (el && sp && window.__ieTouched) {
+        el.innerHTML = sp.label + "<small>" + TOAST_HINT + "</small>";
+        el.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), 3200);
+      }
+    };
+  }
+})();
 
 // ============================================================================
 // 7. MATRIX MATH & INSPECTOR UI

@@ -2297,6 +2297,12 @@ function buildItemGeometry(it) {
         box([1.90, 0.91, 1.05], [2.09, 0.95, 1.22], [0.88, 0.91, 0.95, 1]);
         box([1.93, 0.94, 1.08], [2.06, 0.975, 1.19], [1,1,1,1], 0.06, { top: "donerMeat" });
       }, true);
+      sub("kitchen-printer", "🧾 2. Fiş Yazıcısı — Mutfak: Xprinter XP-N160II LAN (Saladette Ucu)", "Bütün mutfak fişleri (kasa, Grab, LINE MAN, web) buradan çıkar; usta kasaya gitmeden siparişi görür. Saladettenin kasa tarafındaki kuru ucunda, ıslak küvetlerden ve presin ısısından uzakta. Ağ kablosuyla bağlı (Windows'a kurulmaz, kasa programı IP:9100'e yollar). ~2.354 ฿.", [2.02, 1.18, 2.34], () => {
+        box([1.95, 0.92, 2.24], [2.095, 1.065, 2.435], [0.10, 0.11, 0.14, 1]);
+        box([1.952, 1.065, 2.27], [2.09, 1.072, 2.41], [0.18, 0.19, 0.22, 1]);
+        box([1.935, 1.01, 2.28], [1.95, 1.12, 2.40], [0.98, 0.98, 0.96, 1], 0.2);
+        box([2.06, 1.066, 2.25], [2.075, 1.072, 2.265], [0.15, 0.85, 0.35, 1], 0.9);
+      });
       break;
     }
     case 13: {
@@ -2319,7 +2325,7 @@ function buildItemGeometry(it) {
         box([2.395, 0.875, 4.235], [2.47, 0.895, 4.325], [0.09, 0.16, 0.38, 1]);
         screen(2.425, 0.985, 4.28, 0.078, 0.165, 0.018, Math.PI / 2, -0.30, [0.97, 0.97, 0.98, 1], "beamQr", 0.68);
       });
-      sub("xprinter", "🧾 Xprinter XP-N160II LAN — 80mm Otomatik Kesicili Termal Fiş Yazıcısı", "Ethernet kablosuyla 0 kopmayla hem müşteri adisyonunu hem mutfak sıra fişini saniyede basar (~1.890 ฿).", [2.00, 1.13, 3.54], () => {
+      sub("xprinter", "🧾 Xprinter XP-N160II LAN — 80mm Otomatik Kesicili Termal Fiş Yazıcısı", "Ethernet kablosuyla müşteri fişini ve paket fişini basar (~1.890 ฿). Mutfak fişi buradan değil, saladette ucundaki 2. yazıcıdan çıkar; o yazıcı cevap vermezse fiş buradan 'MUTFAĞA GÖTÜR' bandıyla çıkar.", [2.00, 1.13, 3.54], () => {
         box([1.92, 0.85, 3.46], [2.08, 0.99, 3.62], [0.10, 0.11, 0.14, 1]);
         box([1.96, 0.99, 3.50], [2.04, 1.08, 3.58], [0.98, 0.98, 0.99, 1], 0.25);
       });
@@ -2357,7 +2363,7 @@ function buildItemGeometry(it) {
         box([2.32, 0.92, 3.48], [2.44, 1.07, 3.58], [0.84, 0.87, 0.91, 1]);
         cyl([2.38, 0.92, 3.65], 0.042, 0.015, 0.045, [0.90, 0.86, 0.65, 1], 14);
       });
-      sub("ticket-rail", "60 cm Alüminyum Bilyalı Sipariş Fiş Rayı (Askıda Mutfak Fişleri)", "Xprinter'dan çıkan mutfak fişlerini ustanın göz hizasında sırayla tutar.", [0.85, 1.82, 1.60], () => {
+      sub("ticket-rail", "60 cm Alüminyum Bilyalı Sipariş Fiş Rayı (Askıda Mutfak Fişleri)", "Saladette ucundaki mutfak yazıcısından çıkan fişleri ustanın göz hizasında sırayla tutar.", [0.85, 1.82, 1.60], () => {
         box([0.82, 1.72, 1.30], [0.85, 1.76, 1.90], [0.82, 0.85, 0.89, 1]);
         for (let t = 0; t < 4; t++) box([0.845, 1.60, 1.32 + t * 0.15], [0.855, 1.72, 1.40 + t * 0.15], [0.98, 0.98, 0.96, 1], 0.2);
       });

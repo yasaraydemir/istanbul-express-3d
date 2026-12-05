@@ -25,6 +25,8 @@
   #etiket span { color: #cfc8bd; }
   #yukle { position: fixed; inset: 0; display: grid; place-items: center; background: #0f1115; font-size: 18px; z-index: 5; }
   #yukle small { display: block; color: #9a948b; font-size: 13px; margin-top: 6px; text-align: center; }
+  .dil { display: inline-flex; border: 1px solid #3a404c; border-radius: 9px; overflow: hidden; flex: 0 0 auto; }
+  .dil button { border: 0; border-radius: 0; padding: 7px 10px; }
   /* dokunmatik (5 Aralık): sağ altta yürüme çubuğu + ▲▼, etiket üstte ortada, düğmeler yatay kayar */
   #joy { position: fixed; right: 18px; bottom: 22px; width: 118px; height: 118px; border-radius: 50%; background: #0f1115a6;
          border: 2px solid #ffffff40; touch-action: none; display: none; z-index: 3; }
@@ -44,13 +46,14 @@
 </style>
 </head>
 <body>
-<div id="yukle"><div>Gerçekçi dükkân yükleniyor…<small>Işık ve malzemeler Blender'da pişirildi</small></div></div>
+<div id="yukle"><div><span id="yukleYazi">Gerçekçi dükkân yükleniyor…</span><small>Işık ve malzemeler Blender'da pişirildi</small></div></div>
 <canvas id="c"></canvas>
 <div id="etiket"></div>
 <div id="joy" title="Yürü: sürükle"><i></i></div>
 <div id="yuk"><button id="yukari" title="Yüksel">▲</button><button id="asagi" title="Alçal">▼</button></div>
 <div class="bar">
-  <div class="brand">ISTANBUL EXPRESS<small>Gerçekçi dükkân • 5 × 8 m • 40 m²</small></div>
+  <div class="brand">ISTANBUL EXPRESS<small id="altBaslik">Gerçekçi dükkân • 5 × 8 m • 40 m²</small></div>
+  <span class="dil"><button data-l="th">ไทย</button><button data-l="tr">TR</button></span>
   <button data-v="sokak">🏪 Sokak</button>
   <button data-v="musteri">🪑 Müşteri alanı</button>
   <button data-v="kasa">🧾 Kasa</button>
@@ -75,17 +78,58 @@ const VIEWS = {   // göz, hedef (site koordinatı: x sağ, y yukarı, z cephede
 const cv = document.getElementById('c');
 const gl = cv.getContext('webgl2', { antialias: true }) || cv.getContext('webgl', { antialias: true });
 if (!gl.getExtension) throw new Error('WebGL yok');
+const METIN = {
+  tr: { baslik: 'ISTANBUL EXPRESS — Gerçekçi Dükkân (5×8 m)', yukle: 'Gerçekçi dükkân yükleniyor…', yukleAlt: "Işık ve malzemeler Blender'da pişirildi",
+    alt: 'Gerçekçi dükkân • 5 × 8 m • 40 m²', sokak: '🏪 Sokak', musteri: '🪑 Müşteri alanı', kasa: '🧾 Kasa', mutfak: '🥙 Döner & mutfak',
+    arka: '📦 Arka oda', kesit: '📐 Kuşbakışı', yuru: '🚶 İçinde yürü', tavan: 'Tavanı gizle', plan: '🗂️ Etiketli plan', planT: 'Etiketli, fiyatlı plan',
+    yardim: '<b>W A S D</b> / oklar: baktığın yöne git • <b>Q / E</b>: alçal-yüksel • <b>Shift</b>: hızlı<br><b>Fareyle sürükle</b>: etrafa bak • <b>Sağ tık</b>: yana kay • <b>Tekerlek</b>: ileri-geri • <b>İçinde yürü</b>: göz hizasına in • <b>Fareyle üstüne gel</b>: ne olduğu • <b>Dolap kapağına tıkla</b>: aç / kapat',
+    yardimM: '<b>Tek parmak</b>: etrafa bak • <b>İki parmak</b>: yaklaş / kaydır • <b>Sağ alttaki daire</b>: yürü, <b>▲▼</b>: yüksel-alçal<br><b>Dokun</b>: ne olduğu • <b>Dolap kapağına dokun</b>: aç / kapat',
+    kapiAd: { chiller: 'Et & marinasyon dolabı (chiller)', dondurucu: 'Derin dondurucu', icecek: 'İçecek dolabı', saladette: 'Saladette alt dolabı' },
+    dolap: 'Dolap', kapak: ' — kapak', kapat: MOBIL_ON() ? 'Dokun: kapat' : 'Tıkla: kapat', ac: MOBIL_ON() ? 'Dokun: aç, içini gör' : 'Tıkla: aç, içini gör',
+    indi: ' MB indirildi', aciliyor: 'Açılıyor…', eski: 'tarayıcı eski — Chrome ya da Safari 16.4+ ile açın', yuklenemedi: 'Yüklenemedi: ',
+    bellek: 'Cihazın grafik belleği yetmedi. Sayfayı yenileyin ya da bilgisayarda açın.', joy: 'Yürü: sürükle', yukari: 'Yüksel', asagi: 'Alçal' },
+  th: { baslik: 'ISTANBUL EXPRESS — ร้านจำลองเสมือนจริง (5×8 ม.)', yukle: 'กำลังโหลดร้านจำลองเสมือนจริง…', yukleAlt: 'แสงและวัสดุเรนเดอร์ไว้ล่วงหน้าด้วย Blender',
+    alt: 'ร้านจำลองเสมือนจริง • 5 × 8 ม. • 40 ตร.ม.', sokak: '🏪 หน้าร้าน', musteri: '🪑 โซนลูกค้า', kasa: '🧾 แคชเชียร์', mutfak: '🥙 โดเนอร์ & ครัว',
+    arka: '📦 ห้องหลัง', kesit: '📐 มุมมองด้านบน', yuru: '🚶 เดินในร้าน', tavan: 'ซ่อนเพดาน', plan: '🗂️ แปลนพร้อมป้ายชื่อ', planT: 'แปลนพร้อมชื่อและราคา',
+    yardim: '<b>W A S D</b> / ลูกศร: เดินไปทางที่มอง • <b>Q / E</b>: ลง-ขึ้น • <b>Shift</b>: เร็วขึ้น<br><b>ลากเมาส์</b>: มองรอบ ๆ • <b>คลิกขวา</b>: เลื่อนด้านข้าง • <b>ล้อเมาส์</b>: เดินหน้า-ถอยหลัง • <b>เดินในร้าน</b>: ลดลงระดับสายตา • <b>ชี้เมาส์</b>: ดูว่าคืออะไร • <b>คลิกประตูตู้</b>: เปิด / ปิด',
+    yardimM: '<b>นิ้วเดียว</b>: มองรอบ ๆ • <b>สองนิ้ว</b>: ซูม / เลื่อน • <b>วงกลมขวาล่าง</b>: เดิน, <b>▲▼</b>: ขึ้น-ลง<br><b>แตะ</b>: ดูว่าคืออะไร • <b>แตะประตูตู้</b>: เปิด / ปิด',
+    kapiAd: { chiller: 'ตู้แช่เนื้อและของหมัก (chiller)', dondurucu: 'ตู้แช่แข็ง', icecek: 'ตู้เครื่องดื่ม', saladette: 'ตู้ใต้เคาน์เตอร์ (saladette)' },
+    dolap: 'ตู้', kapak: ' — ประตูตู้', kapat: MOBIL_ON() ? 'แตะ: ปิด' : 'คลิก: ปิด', ac: MOBIL_ON() ? 'แตะ: เปิดดูข้างใน' : 'คลิก: เปิดดูข้างใน',
+    indi: ' MB ดาวน์โหลดแล้ว', aciliyor: 'กำลังแตกไฟล์…', eski: 'เบราว์เซอร์เก่าเกินไป — เปิดด้วย Chrome หรือ Safari 16.4 ขึ้นไป', yuklenemedi: 'โหลดไม่สำเร็จ: ',
+    bellek: 'หน่วยความจำกราฟิกของอุปกรณ์ไม่พอ กรุณารีเฟรชหน้า หรือเปิดบนคอมพิวเตอร์', joy: 'เดิน: ลาก', yukari: 'ขึ้น', asagi: 'ลง' },
+};
+function MOBIL_ON() { return matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent); }
+let DIL = (() => { let s = null; try { s = localStorage.getItem('ie3d_lang'); } catch (_) {}
+  return s === 'tr' || s === 'th' ? s : (/github\.io$/.test(location.hostname) ? 'th' : 'tr'); })();
+const T = (k) => METIN[DIL][k];
+let PARCA_HAM = { tr: [], th: null };
+function dilUygula() {
+  document.documentElement.lang = DIL; document.title = T('baslik');
+  const y = document.getElementById('yukleYazi'); if (y) { y.textContent = T('yukle'); y.nextElementSibling.textContent = T('yukleAlt'); }
+  document.getElementById('altBaslik').textContent = T('alt');
+  document.querySelectorAll('[data-v]').forEach((b) => { b.textContent = T(b.dataset.v); });
+  document.getElementById('yurú').textContent = T('yuru'); document.getElementById('tavan').textContent = T('tavan');
+  const pl = document.getElementById('plan'); pl.textContent = T('plan'); pl.title = T('planT');
+  document.getElementById('help').innerHTML = T(MOBIL ? 'yardimM' : 'yardim');
+  document.getElementById('joy').title = T('joy'); document.getElementById('yukari').title = T('yukari'); document.getElementById('asagi').title = T('asagi');
+  document.querySelectorAll('.dil button').forEach((b) => b.classList.toggle('on', b.dataset.l === DIL));
+  parcaKur();
+}
+document.querySelectorAll('.dil button').forEach((b) => b.addEventListener('click', () => {
+  DIL = b.dataset.l; try { localStorage.setItem('ie3d_lang', DIL); } catch (_) {}
+  dilUygula(); etiketGizle(); document.getElementById('help').style.display = '';
+}));
 const MOBIL = matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
 const DPR = Math.min(devicePixelRatio || 1, MOBIL ? 1.5 : 2);   // telefonda 3× piksel hem yavaş hem bellek yer
 if (MOBIL) {
   document.body.classList.add('mobil');
-  document.getElementById('help').innerHTML = '<b>Tek parmak</b>: etrafa bak • <b>İki parmak</b>: yaklaş / kaydır • <b>Sağ alttaki daire</b>: yürü, <b>▲▼</b>: yüksel-alçal<br><b>Dokun</b>: ne olduğu • <b>Dolap kapağına dokun</b>: aç / kapat';
   setTimeout(() => { const h = document.getElementById('help'); if (h) h.style.display = 'none'; }, 9000);
 }
 document.getElementById('help').addEventListener('click', (e) => { e.currentTarget.style.display = 'none'; });
-document.getElementById('plan').onclick = () => { location.href = /github\.io$/.test(location.hostname) ? '../tr.html' : '../site/tr.html'; };
+document.getElementById('plan').onclick = () => { const f = DIL === 'th' ? 'index.html' : 'tr.html';
+  location.href = (/github\.io$/.test(location.hostname) ? '../' : '../site/') + f; };
 cv.addEventListener('webglcontextlost', () => { const y = document.getElementById('yukle') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'yukle' }));
-  y.textContent = 'Cihazın grafik belleği yetmedi. Sayfayı yenileyin ya da bilgisayarda açın.'; });
+  y.textContent = T('bellek'); });
 const isGL2 = typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext;
 if (!isGL2) gl.getExtension('OES_element_index_uint');
 const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
@@ -164,11 +208,11 @@ async function glbBytes() {
     const top = +r.headers.get('content-length') || 0, par = [];
     let al = 0; const rd = r.body.getReader();
     for (;;) { const { done, value } = await rd.read(); if (done) break; par.push(value); al += value.byteLength;
-      yz.textContent = (al / 1048576).toFixed(0) + (top ? ' / ' + (top / 1048576).toFixed(0) : '') + ' MB indirildi'; }
+      yz.textContent = (al / 1048576).toFixed(0) + (top ? ' / ' + (top / 1048576).toFixed(0) : '') + T('indi'); }
     let u8 = new Uint8Array(await new Blob(par).arrayBuffer());
     if (u8[0] === 0x1f && u8[1] === 0x8b) {   // sunucu açmadıysa biz açarız
-      if (typeof DecompressionStream === 'undefined') throw new Error('tarayıcı eski — Chrome ya da Safari 16.4+ ile açın');
-      yz.textContent = 'Açılıyor…';
+      if (typeof DecompressionStream === 'undefined') throw new Error(T('eski'));
+      yz.textContent = T('aciliyor');
       u8 = new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
     }
     return u8;
@@ -179,7 +223,7 @@ async function glbBytes() {
 const draws = [];
 // ---------------- açılır kapaklar (dolaplar): tıkla → menteşesinden 80° açılır / kapanır
 const KAPILAR = {}, KAPI_LISTE = [];
-const KAPI_AD = { chiller: 'Et & marinasyon dolabı (chiller)', dondurucu: 'Derin dondurucu', icecek: 'İçecek dolabı', saladette: 'Saladette alt dolabı' };
+const KAPI_AD = METIN.tr.kapiAd;   // anahtar listesi; ekrandaki ad dile göre T('kapiAd')
 function kapiKaydet(ad, ex, accP) {
   const key = ad.replace(/^CAM/, '');
   const mn = accP.min, mx = accP.max;
@@ -236,7 +280,7 @@ async function load() {
   const buf = (data, tgt = gl.ARRAY_BUFFER) => { const b = gl.createBuffer(); gl.bindBuffer(tgt, b); gl.bufferData(tgt, data, gl.STATIC_DRAW); return b; };
   const GLT = { 5126: gl.FLOAT, 5122: gl.SHORT, 5123: gl.UNSIGNED_SHORT, 5120: gl.BYTE, 5121: gl.UNSIGNED_BYTE };
   const att = (i) => i === undefined ? null : { b: buf(acc(i)), t: GLT[J.accessors[i].componentType], nz: !!J.accessors[i].normalized, q: J.accessors[i].q || null };
-  parcaKur(window.DUKKAN_PARCALAR || J.parcalar || []);
+  PARCA_HAM = { tr: window.DUKKAN_PARCALAR || J.parcalar || [], th: window.DUKKAN_PARCALAR_TH || J.parcalar_th || null }; parcaKur();
   for (const nd of J.nodes) {
     if (nd.mesh === undefined) continue;
     const Mo = nd.matrix || M4.trs(nd.translation, nd.rotation, nd.scale);
@@ -298,7 +342,7 @@ document.getElementById('yurú').onclick = () => { if (cam.orbit) { cam.eye = ey
 function leaveOrbit() { if (cam.orbit) { cam.eye = eyeNow().slice(); cam.orbit = false; } }
 // ---------------- fareyle üstüne gelince ne olduğu (ilk 3D plandaki etiketler)
 let PARCA = [];
-function parcaKur(l) { PARCA = l.map((p) => ({ ...p, v: (p.b[3] - p.b[0]) * (p.b[4] - p.b[1]) * (p.b[5] - p.b[2]) })); }
+function parcaKur() { const l = (DIL === 'th' && PARCA_HAM.th) || PARCA_HAM.tr; PARCA = l.map((p) => ({ ...p, v: (p.b[3] - p.b[0]) * (p.b[4] - p.b[1]) * (p.b[5] - p.b[2]) })); }
 const etiket = document.getElementById('etiket');
 function isinDogrultusu(mx, my) {
   const E = eyeNow(), f = norm(sub(tgtNow(), E)), r = norm(cross(f, [0, 1, 0])), u = cross(r, f);
@@ -341,8 +385,8 @@ function etiketGoster(mx, my) {
     vurguK = 0; vurguKapi = k;
     const tur = Object.keys(KAPI_AD).find((x) => k.key.includes(x));
     etiket.innerHTML = '<b></b><span></span>';
-    etiket.firstChild.textContent = (KAPI_AD[tur] || 'Dolap') + ' — kapak';
-    etiket.lastChild.textContent = k.hedef ? 'Tıkla: kapat' : 'Tıkla: aç, içini gör';
+    etiket.firstChild.textContent = (T('kapiAd')[tur] || T('dolap')) + T('kapak');
+    etiket.lastChild.textContent = k.hedef ? T('kapat') : T('ac');
     etiketKonumla(mx, my); return;
   }
   const p = id > 0 ? PARCA[id - 1] : null;
@@ -496,7 +540,8 @@ function frame(now) {
   gl.depthMask(true);
   requestAnimationFrame(frame);
 }
-load().then(() => { goView('sokak'); requestAnimationFrame(frame); }).catch((e) => { document.getElementById('yukle').textContent = 'Yüklenemedi: ' + e.message; });
+dilUygula();
+load().then(() => { goView('sokak'); requestAnimationFrame(frame); }).catch((e) => { document.getElementById('yukle').textContent = T('yuklenemedi') + e.message; });
 window.__view = { cam, goView, frame, eyeNow };
 </script>
 </body>

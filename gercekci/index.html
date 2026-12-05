@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ISTANBUL EXPRESS — Gerçekçi Dükkân (5×8 m)</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #0f1115; color: #f2efe9; font-family: "Segoe UI", system-ui, sans-serif; overflow: hidden; }
+  canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; background: linear-gradient(#7fa3c4 0%, #b9cddd 55%, #dfe5e8 100%); }
+  canvas:active { cursor: grabbing; }
+  .bar { position: fixed; top: 0; left: 0; right: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px;
+         background: linear-gradient(#0f1115ee, #0f111500); pointer-events: none; }
+  .bar > * { pointer-events: auto; }
+  .brand { font-weight: 800; letter-spacing: .4px; margin-right: 8px; }
+  .brand small { display: block; font-weight: 500; color: #b9b2a7; letter-spacing: 0; }
+  button { background: #1d2129cc; color: #f2efe9; border: 1px solid #3a404c; border-radius: 9px; padding: 7px 12px; font: 600 13px "Segoe UI", sans-serif; cursor: pointer; }
+  button:hover { background: #2a303bcc; }
+  button.on { background: #e8590c; border-color: #e8590c; }
+  .help { position: fixed; left: 14px; bottom: 12px; font-size: 12.5px; color: #cfc8bd; background: #0f1115b3; border-radius: 10px; padding: 8px 11px; line-height: 1.5; }
+  .help b { color: #fff; }
+  #etiket { position: fixed; pointer-events: none; max-width: 340px; background: #111418ee; border: 1px solid #e8590c; border-radius: 10px;
+            padding: 8px 11px; font-size: 13px; line-height: 1.4; display: none; z-index: 4; box-shadow: 0 6px 20px #0008; }
+  #etiket b { display: block; font-size: 14px; margin-bottom: 3px; color: #fff; }
+  #etiket span { color: #cfc8bd; }
+  #yukle { position: fixed; inset: 0; display: grid; place-items: center; background: #0f1115; font-size: 18px; z-index: 5; }
+  #yukle small { display: block; color: #9a948b; font-size: 13px; margin-top: 6px; text-align: center; }
+  /* dokunmatik (5 Aralık): sağ altta yürüme çubuğu + ▲▼, etiket üstte ortada, düğmeler yatay kayar */
+  #joy { position: fixed; right: 18px; bottom: 22px; width: 118px; height: 118px; border-radius: 50%; background: #0f1115a6;
+         border: 2px solid #ffffff40; touch-action: none; display: none; z-index: 3; }
+  #joy i { position: absolute; left: 50%; top: 50%; width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 50%;
+           background: #e8590cd9; box-shadow: 0 2px 10px #0008; }
+  #yuk { position: fixed; right: 148px; bottom: 26px; display: none; flex-direction: column; gap: 8px; z-index: 3; }
+  #yuk button { width: 46px; height: 46px; padding: 0; font-size: 18px; touch-action: none; }
+  body.mobil #joy { display: block; } body.mobil #yuk { display: flex; }
+  body.mobil #etiket { left: 50% !important; top: 58px !important; transform: translateX(-50%); max-width: 92vw; width: max-content; }
+  body.mobil .help { right: 14px; bottom: 150px; font-size: 12px; }
+  @media (max-width: 760px) {
+    .bar { flex-wrap: nowrap; overflow-x: auto; pointer-events: auto; background: #0f1115e6; padding: 7px 8px; gap: 6px; scrollbar-width: none; }
+    .bar::-webkit-scrollbar { display: none; }
+    .brand { font-size: 13px; margin-right: 2px; white-space: nowrap; } .brand small { display: none; }
+    button { padding: 7px 10px; font-size: 12.5px; white-space: nowrap; flex: 0 0 auto; }
+  }
+</style>
+</head>
+<body>
+<div id="yukle"><div>Gerçekçi dükkân yükleniyor…<small>Işık ve malzemeler Blender'da pişirildi</small></div></div>
+<canvas id="c"></canvas>
+<div id="etiket"></div>
+<div id="joy" title="Yürü: sürükle"><i></i></div>
+<div id="yuk"><button id="yukari" title="Yüksel">▲</button><button id="asagi" title="Alçal">▼</button></div>
+<div class="bar">
+  <div class="brand">ISTANBUL EXPRESS<small>Gerçekçi dükkân • 5 × 8 m • 40 m²</small></div>
+  <button data-v="sokak">🏪 Sokak</button>
+  <button data-v="musteri">🪑 Müşteri alanı</button>
+  <button data-v="kasa">🧾 Kasa</button>
+  <button data-v="mutfak">🥙 Döner & mutfak</button>
+  <button data-v="arka">📦 Arka oda</button>
+  <button data-v="kesit">📐 Kuşbakışı</button>
+  <button id="yurú">🚶 İçinde yürü</button>
+  <button id="tavan">Tavanı gizle</button>
+  <button id="plan" title="Etiketli, fiyatlı plan">🗂️ Etiketli plan</button>
+</div>
+<div class="help" id="help"><b>W A S D</b> / oklar: baktığın yöne git • <b>Q / E</b>: alçal-yüksel • <b>Shift</b>: hızlı<br><b>Fareyle sürükle</b>: etrafa bak • <b>Sağ tık</b>: yana kay • <b>Tekerlek</b>: ileri-geri • <b>İçinde yürü</b>: göz hizasına in • <b>Fareyle üstüne gel</b>: ne olduğu • <b>Dolap kapağına tıkla</b>: aç / kapat</div>
+<script>
+'use strict';
+const VIEWS = {   // göz, hedef (site koordinatı: x sağ, y yukarı, z cepheden içeri)
+  sokak:   [[2.55, 1.60, -6.0], [2.55, 1.50, 1.0]],
+  musteri: [[4.45, 1.60, 0.55], [1.7, 1.10, 3.2]],
+  kasa:    [[3.35, 1.55, 4.55], [1.9, 1.05, 2.6]],
+  mutfak:  [[1.55, 1.65, 4.75], [0.55, 1.20, 1.0]],
+  arka:    [[0.45, 1.85, 7.70], [2.6, 0.85, 5.3]],
+  kesit:   [[9.5, 9.0, -4.5], [2.5, 0.3, 4.0]],
+};
+const cv = document.getElementById('c');
+const gl = cv.getContext('webgl2', { antialias: true }) || cv.getContext('webgl', { antialias: true });
+if (!gl.getExtension) throw new Error('WebGL yok');
+const MOBIL = matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+const DPR = Math.min(devicePixelRatio || 1, MOBIL ? 1.5 : 2);   // telefonda 3× piksel hem yavaş hem bellek yer
+if (MOBIL) {
+  document.body.classList.add('mobil');
+  document.getElementById('help').innerHTML = '<b>Tek parmak</b>: etrafa bak • <b>İki parmak</b>: yaklaş / kaydır • <b>Sağ alttaki daire</b>: yürü, <b>▲▼</b>: yüksel-alçal<br><b>Dokun</b>: ne olduğu • <b>Dolap kapağına dokun</b>: aç / kapat';
+  setTimeout(() => { const h = document.getElementById('help'); if (h) h.style.display = 'none'; }, 9000);
+}
+document.getElementById('help').addEventListener('click', (e) => { e.currentTarget.style.display = 'none'; });
+document.getElementById('plan').onclick = () => { location.href = /github\.io$/.test(location.hostname) ? '../tr.html' : '../site/tr.html'; };
+cv.addEventListener('webglcontextlost', () => { const y = document.getElementById('yukle') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'yukle' }));
+  y.textContent = 'Cihazın grafik belleği yetmedi. Sayfayı yenileyin ya da bilgisayarda açın.'; });
+const isGL2 = typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext;
+if (!isGL2) gl.getExtension('OES_element_index_uint');
+const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
+const DOKU_MAX = gl.getParameter(gl.MAX_TEXTURE_SIZE);
+const Q1 = [1, 1, 1, 0, 0, 0], UQ1 = [1, 1, 0, 0];
+function qAyarla(qs, qo, uq, d) {   // nicemlenmiş konum/UV açıcı (web paketi); yerel float modelde birim
+  const q = (d.p && d.p.q) || Q1; gl.uniform3f(qs, q[0], q[1], q[2]); gl.uniform3f(qo, q[3], q[4], q[5]);
+  if (uq) { const u = (d.uv && d.uv.q) || UQ1; gl.uniform4f(uq, u[0], u[1], u[2], u[3]); }
+}
+function bagla(loc, a, n) { gl.bindBuffer(gl.ARRAY_BUFFER, a.b); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, n, a.t, a.nz, 0, 0); }
+
+// ---------------- matematik
+const M4 = {
+  persp(f, a, n, fa) { const t = 1 / Math.tan(f / 2), r = 1 / (n - fa); return [t / a,0,0,0, 0,t,0,0, 0,0,(n + fa) * r,-1, 0,0,2 * n * fa * r,0]; },
+  look(e, c, u) {
+    let z = norm(sub(e, c)), x = norm(cross(u, z)), y = cross(z, x);
+    return [x[0],y[0],z[0],0, x[1],y[1],z[1],0, x[2],y[2],z[2],0, -dot(x,e),-dot(y,e),-dot(z,e),1];
+  },
+  mul(a, b) { const o = new Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = s; } return o; },
+  trs(t = [0,0,0], q = [0,0,0,1], s = [1,1,1]) {
+    const [x, y, z, w] = q, x2 = x + x, y2 = y + y, z2 = z + z;
+    const xx = x * x2, xy = x * y2, xz = x * z2, yy = y * y2, yz = y * z2, zz = z * z2, wx = w * x2, wy = w * y2, wz = w * z2;
+    return [(1 - (yy + zz)) * s[0], (xy + wz) * s[0], (xz - wy) * s[0], 0, (xy - wz) * s[1], (1 - (xx + zz)) * s[1], (yz + wx) * s[1], 0,
+            (xz + wy) * s[2], (yz - wx) * s[2], (1 - (xx + yy)) * s[2], 0, t[0], t[1], t[2], 1];
+  },
+};
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const mulS = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const norm = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+
+// ---------------- gölgelendiriciler
+const VS = `attribute vec3 p; attribute vec3 n; attribute vec2 uv; attribute float k; uniform mat4 VP, Mo; uniform vec3 Qs, Qo; uniform vec4 Uq; varying vec2 vuv; varying vec3 vn; varying vec3 vw; varying float vk;
+void main(){ vec4 w = Mo * vec4(p * Qs + Qo, 1.0); vw = w.xyz; vn = mat3(Mo) * n; vuv = uv * Uq.xy + Uq.zw; vk = k; gl_Position = VP * w; }`;
+// Vurgu (4 Aralık): fare altındaki eşyanın YALNIZ kendi pikselleri boyanır — etiket kimliği (k) eşleşen yüzler ya da
+// üstüne gelinen kapak (vurguTum). Kutu/çizgi yok, dışa taşmaz; derinlik testi önündeki nesneyi korur.
+const FS = `precision highp float; varying vec2 vuv; varying vec3 vn; varying vec3 vw; varying float vk; uniform sampler2D tex; uniform vec4 col; uniform float hasTex; uniform float glass; uniform vec3 eye;
+uniform float vurguK; uniform float vurguTum; uniform float zaman;
+void main(){
+  if (glass > 0.5) { vec3 v = normalize(eye - vw); float f = pow(1.0 - abs(dot(normalize(vn), v)), 3.0);
+    gl_FragColor = vec4(mix(vec3(0.70,0.82,0.85), vec3(1.0), f), 0.04 + 0.30 * f); return; }
+  vec3 c = hasTex > 0.5 ? texture2D(tex, vuv).rgb : pow(col.rgb, vec3(1.0/2.2)) * (0.55 + 0.45 * max(normalize(vn).y, 0.0));
+  if (vurguTum > 0.5 || (vurguK > 0.5 && abs(vk - vurguK) < 0.5)) {
+    float a = 0.30 + 0.07 * sin(zaman * 5.0);
+    c = mix(c, vec3(1.0, 0.56, 0.16), a) + vec3(0.03);
+  }
+  gl_FragColor = vec4(c, 1.0);
+}`;
+function sh(t, s) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; }
+const prog = gl.createProgram();
+gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog); gl.useProgram(prog);
+// Seçim: fare altındaki tek pikselde etiket kimliği çizilir (R + 256·G). Kapaklar 60000 + kapak no ile, kimliksiz
+// yüzey (duvar, zemin, tavan) 0. Eskiden 1 piksellik derinlik + etiket kutusu taraması vardı; kutu komşu eşyaları da
+// kapsıyor, üstüne turuncu çizgiler çiziliyordu.
+const VSI = `attribute vec3 p; attribute float k; uniform mat4 VP, Mo; uniform vec3 Qs, Qo; varying float vk; void main(){ vk = k; gl_Position = VP * (Mo * vec4(p * Qs + Qo, 1.0)); }`;
+const FSI = `precision highp float; varying float vk; uniform float sabitK;
+void main(){ float id = floor((sabitK > 0.5 ? sabitK : vk) + 0.5); gl_FragColor = vec4(mod(id, 256.0) / 255.0, floor(id / 256.0) / 255.0, 0.0, 1.0); }`;
+const progI = gl.createProgram();
+gl.attachShader(progI, sh(gl.VERTEX_SHADER, VSI)); gl.attachShader(progI, sh(gl.FRAGMENT_SHADER, FSI)); gl.linkProgram(progI);
+const UI = { VP: gl.getUniformLocation(progI, 'VP'), Mo: gl.getUniformLocation(progI, 'Mo'), sabitK: gl.getUniformLocation(progI, 'sabitK'),
+  Qs: gl.getUniformLocation(progI, 'Qs'), Qo: gl.getUniformLocation(progI, 'Qo'),
+  p: gl.getAttribLocation(progI, 'p'), k: gl.getAttribLocation(progI, 'k') };
+let vurguK = 0, vurguKapi = null;   // üstüne gelinen eşyanın etiket kimliği / kapağı
+gl.useProgram(prog);
+const A = { p: gl.getAttribLocation(prog, 'p'), n: gl.getAttribLocation(prog, 'n'), uv: gl.getAttribLocation(prog, 'uv'), k: gl.getAttribLocation(prog, 'k') };
+const U = {}; for (const k of ['VP', 'Mo', 'tex', 'col', 'hasTex', 'glass', 'eye', 'vurguK', 'vurguTum', 'zaman', 'Qs', 'Qo', 'Uq']) U[k] = gl.getUniformLocation(prog, k);
+
+// ---------------- GLB
+async function glbBytes() {
+  const b64 = window.DUKKAN_GLB;
+  if (!b64) {
+    const yz = document.querySelector('#yukle small');
+    const r = await fetch('model.bin.gz'); if (!r.ok) throw new Error('model.bin.gz ' + r.status);
+    const top = +r.headers.get('content-length') || 0, par = [];
+    let al = 0; const rd = r.body.getReader();
+    for (;;) { const { done, value } = await rd.read(); if (done) break; par.push(value); al += value.byteLength;
+      yz.textContent = (al / 1048576).toFixed(0) + (top ? ' / ' + (top / 1048576).toFixed(0) : '') + ' MB indirildi'; }
+    let u8 = new Uint8Array(await new Blob(par).arrayBuffer());
+    if (u8[0] === 0x1f && u8[1] === 0x8b) {   // sunucu açmadıysa biz açarız
+      if (typeof DecompressionStream === 'undefined') throw new Error('tarayıcı eski — Chrome ya da Safari 16.4+ ile açın');
+      yz.textContent = 'Açılıyor…';
+      u8 = new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+    }
+    return u8;
+  }
+  try { return new Uint8Array(await (await fetch('data:application/octet-stream;base64,' + b64)).arrayBuffer()); }
+  catch (_) { const s = atob(b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+}
+const draws = [];
+// ---------------- açılır kapaklar (dolaplar): tıkla → menteşesinden 80° açılır / kapanır
+const KAPILAR = {}, KAPI_LISTE = [];
+const KAPI_AD = { chiller: 'Et & marinasyon dolabı (chiller)', dondurucu: 'Derin dondurucu', icecek: 'İçecek dolabı', saladette: 'Saladette alt dolabı' };
+function kapiKaydet(ad, ex, accP) {
+  const key = ad.replace(/^CAM/, '');
+  const mn = accP.min, mx = accP.max;
+  if (!KAPILAR[key]) {
+    const h = ex.mentese, n = ex.dis, c = [(mn[0] + mx[0]) / 2, (mn[2] + mx[2]) / 2];
+    const r = [c[0] - h[0], c[1] - h[1]];
+    const s = Math.sign(r[1] * n[0] - r[0] * n[1]) || 1;
+    KAPILAR[key] = { key, no: KAPI_LISTE.length, h, aci: 0, hedef: 0, acik: s * 1.40,   // 80°: chiller ve dondurucu kapakları ortak kenardan açılıyor, 90°'yi geçince birbirine giriyordu (4 Aralık)
+      mn: mn.slice(), mx: mx.slice() };
+    KAPI_LISTE.push(KAPILAR[key]);
+  } else {
+    const k = KAPILAR[key];
+    for (let i = 0; i < 3; i++) { k.mn[i] = Math.min(k.mn[i], mn[i]); k.mx[i] = Math.max(k.mx[i], mx[i]); }
+  }
+  return KAPILAR[key];
+}
+function kapiMatris(k) {
+  const c = Math.cos(k.aci), s = Math.sin(k.aci), hx = k.h[0], hz = k.h[1];
+  return [c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, hx - (c * hx + s * hz), 0, hz - (-s * hx + c * hz), 1];
+}
+async function load() {
+  const u8 = await glbBytes(), dv = new DataView(u8.buffer);
+  const jl = dv.getUint32(12, true), J = JSON.parse(new TextDecoder().decode(u8.subarray(20, 20 + jl)));
+  const bo = 20 + jl + 8, BIN = u8.subarray(bo, bo + dv.getUint32(20 + jl, true));
+  const view = (i) => { const v = J.bufferViews[i]; return BIN.subarray(v.byteOffset || 0, (v.byteOffset || 0) + v.byteLength); };
+  const acc = (i) => {
+    const a = J.accessors[i], v = view(a.bufferView), off = a.byteOffset || 0;
+    const n = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }[a.type] * a.count;
+    const C = { 5126: Float32Array, 5123: Uint16Array, 5125: Uint32Array, 5121: Uint8Array, 5122: Int16Array, 5120: Int8Array }[a.componentType];
+    return new C(v.buffer.slice(v.byteOffset + off, v.byteOffset + off + n * C.BYTES_PER_ELEMENT));
+  };
+  const texCache = {};
+  const tex = async (ti) => {
+    if (texCache[ti]) return texCache[ti];
+    const im = J.images[J.textures[ti].source];
+    const bmp = await createImageBitmap(new Blob([view(im.bufferView)], { type: im.mimeType }));
+    // telefon: 1024'ten büyük atlas yarıya (4096² × 8 atlas masaüstünde ~0,9 GB grafik belleği; telefonda sekme çöker)
+    const sinir = Math.min(DOKU_MAX, MOBIL && bmp.width > 1024 ? bmp.width / 2 : 1e9);
+    let src = bmp;
+    if (bmp.width > sinir || bmp.height > sinir) {
+      const k = sinir / Math.max(bmp.width, bmp.height), c = document.createElement('canvas');
+      c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+      const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(bmp, 0, 0, c.width, c.height); src = c;
+    }
+    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, src);
+    if (src !== bmp && bmp.close) bmp.close();
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT));
+    return (texCache[ti] = t);
+  };
+  const buf = (data, tgt = gl.ARRAY_BUFFER) => { const b = gl.createBuffer(); gl.bindBuffer(tgt, b); gl.bufferData(tgt, data, gl.STATIC_DRAW); return b; };
+  const GLT = { 5126: gl.FLOAT, 5122: gl.SHORT, 5123: gl.UNSIGNED_SHORT, 5120: gl.BYTE, 5121: gl.UNSIGNED_BYTE };
+  const att = (i) => i === undefined ? null : { b: buf(acc(i)), t: GLT[J.accessors[i].componentType], nz: !!J.accessors[i].normalized, q: J.accessors[i].q || null };
+  parcaKur(window.DUKKAN_PARCALAR || J.parcalar || []);
+  for (const nd of J.nodes) {
+    if (nd.mesh === undefined) continue;
+    const Mo = nd.matrix || M4.trs(nd.translation, nd.rotation, nd.scale);
+    for (const pr of J.meshes[nd.mesh].primitives) {
+      const at = pr.attributes, mat = pr.material !== undefined ? J.materials[pr.material] : {};
+      const pbr = mat.pbrMetallicRoughness || {};
+      const idx = acc(pr.indices);
+      const ex = nd.extras || {}, kapi = ex.kapi ? kapiKaydet(nd.name, ex, J.accessors[at.POSITION]) : null;
+      draws.push({
+        name: nd.name, Mo, glass: nd.name.startsWith('CAM_') || nd.name.startsWith('CAMKAPI_'), kapi,
+        p: att(at.POSITION), n: att(at.NORMAL), uv: att(at.TEXCOORD_0),
+        k: att(at._KIMLIK),   // etiket kimliği (pisir.py)
+        i: buf(idx, gl.ELEMENT_ARRAY_BUFFER), count: idx.length,
+        it: idx instanceof Uint32Array ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT,
+        tex: pbr.baseColorTexture ? await tex(pbr.baseColorTexture.index) : null,
+        col: pbr.baseColorFactor || [0.5, 0.5, 0.5, 1],
+      });
+    }
+  }
+  document.getElementById('yukle').remove();
+}
+
+// ---------------- kamera: göz kontrolü (sürükle = etrafa bak, WASD = yürü); Kuşbakışı'nda yörünge
+const cam = { eye: [2.55, 1.6, -6], yaw: 0, pitch: 0, orbit: false, tgt: [2.5, 0.3, 4], dist: 12 };
+let anim = null, hideCeil = false;
+const dirOf = (yaw, pitch) => [Math.cos(pitch) * Math.sin(yaw), Math.sin(pitch), Math.cos(pitch) * Math.cos(yaw)];
+function setFromLook(eye, tgt) { const d = norm(sub(tgt, eye)); return { eye: eye.slice(), yaw: Math.atan2(d[0], d[2]), pitch: Math.asin(d[1]) }; }
+function clampCam() {
+  if (cam.orbit) { cam.pitch = Math.max(-1.45, Math.min(-0.12, cam.pitch)); cam.dist = Math.max(3, Math.min(30, cam.dist)); return; }
+  cam.pitch = Math.max(-1.3, Math.min(1.3, cam.pitch));
+  const e = cam.eye;
+  e[1] = Math.max(0.45, e[1]);                               // zeminin altına inmez
+  const inside = e[0] > -0.1 && e[0] < 5.1 && e[2] > 0.02 && e[2] < 8.1;
+  if (inside) {                                              // dükkânın içinde: duvar ve tavan içine girmez
+    e[1] = Math.min(2.75, e[1]);
+    e[0] = Math.max(0.15, Math.min(4.85, e[0]));
+    e[2] = Math.min(7.85, e[2]);
+  } else {
+    e[1] = Math.min(12, e[1]);
+    e[2] = Math.max(-14, e[2]);
+  }
+}
+function eyeNow() { return cam.orbit ? sub(cam.tgt, mulS(dirOf(cam.yaw, cam.pitch), cam.dist)) : cam.eye; }
+function tgtNow() { return cam.orbit ? cam.tgt : add(cam.eye, dirOf(cam.yaw, cam.pitch)); }
+function goView(v) {
+  const [e, t] = VIEWS[v];
+  const s = setFromLook(e, t);
+  const from = { eye: eyeNow().slice(), yaw: cam.yaw, pitch: cam.pitch };
+  let dy = s.yaw - from.yaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
+  anim = { from, to: { eye: s.eye, yaw: from.yaw + dy, pitch: s.pitch }, s: performance.now(), orbit: v === 'kesit', tgt: t };
+  cam.orbit = false;
+  hideCeil = v === 'kesit'; document.getElementById('tavan').classList.toggle('on', hideCeil);
+  document.querySelectorAll('[data-v]').forEach((b) => b.classList.toggle('on', b.dataset.v === v));
+}
+document.querySelectorAll('[data-v]').forEach((b) => b.onclick = () => goView(b.dataset.v));
+document.getElementById('tavan').onclick = (e) => { hideCeil = !hideCeil; e.target.classList.toggle('on', hideCeil); };
+document.getElementById('yurú').onclick = () => { if (cam.orbit) { cam.eye = eyeNow().slice(); cam.orbit = false; }
+  cam.eye[1] = 1.6; cam.pitch = 0; if (cam.eye[2] < 0) { cam.eye = [2.7, 1.6, 0.6]; cam.yaw = 0; } clampCam(); };
+function leaveOrbit() { if (cam.orbit) { cam.eye = eyeNow().slice(); cam.orbit = false; } }
+// ---------------- fareyle üstüne gelince ne olduğu (ilk 3D plandaki etiketler)
+let PARCA = [];
+function parcaKur(l) { PARCA = l.map((p) => ({ ...p, v: (p.b[3] - p.b[0]) * (p.b[4] - p.b[1]) * (p.b[5] - p.b[2]) })); }
+const etiket = document.getElementById('etiket');
+function isinDogrultusu(mx, my) {
+  const E = eyeNow(), f = norm(sub(tgtNow(), E)), r = norm(cross(f, [0, 1, 0])), u = cross(r, f);
+  const W = cv.clientWidth, H = cv.clientHeight, t = Math.tan(0.84 / 2);
+  const nx = (mx / W) * 2 - 1, ny = 1 - (my / H) * 2;
+  return [E, norm(add(f, add(mulS(r, nx * t * W / H), mulS(u, ny * t))))];
+}
+let sonVP = null;
+function secim(mx, my) {   // fare altındaki pikselin etiket kimliği (0: etiketsiz yüzey ya da boşluk)
+  if (!sonVP) return 0;
+  const dpr = DPR, px = Math.floor(mx * dpr), py = Math.floor(cv.height - my * dpr - 1);
+  gl.useProgram(progI); gl.enable(gl.SCISSOR_TEST); gl.scissor(px, py, 1, 1);
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.depthMask(true);
+  gl.uniformMatrix4fv(UI.VP, false, sonVP);
+  for (const d of draws) {
+    if (d.glass || (hideCeil && /tavan/i.test(d.name))) continue;
+    gl.uniformMatrix4fv(UI.Mo, false, d.Mo);
+    gl.uniform1f(UI.sabitK, d.kapi ? 60000 + d.kapi.no : 0); qAyarla(UI.Qs, UI.Qo, null, d);
+    bagla(UI.p, d.p, 3);
+    if (UI.k >= 0) {
+      if (d.k) bagla(UI.k, d.k, 1);
+      else { gl.disableVertexAttribArray(UI.k); gl.vertexAttrib1f(UI.k, 0); }
+    }
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, d.i); gl.drawElements(gl.TRIANGLES, d.count, d.it, 0);
+  }
+  const px4 = new Uint8Array(4); gl.readPixels(px, py, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px4);
+  if (UI.k >= 0) gl.disableVertexAttribArray(UI.k);
+  gl.disable(gl.SCISSOR_TEST); gl.useProgram(prog);
+  return px4[0] + 256 * px4[1];
+}
+function etiketKonumla(mx, my) {
+  etiket.style.display = 'block';
+  etiket.style.left = Math.min(mx + 16, innerWidth - 360) + 'px'; etiket.style.top = Math.min(my + 16, innerHeight - 120) + 'px';
+}
+function etiketGizle() { etiket.style.display = 'none'; vurguK = 0; vurguKapi = null; }
+function etiketGoster(mx, my) {
+  const id = secim(mx, my);
+  if (id >= 60000 && KAPI_LISTE[id - 60000]) {           // dolap kapağı: yalnız kapak boyanır
+    const k = KAPI_LISTE[id - 60000];
+    vurguK = 0; vurguKapi = k;
+    const tur = Object.keys(KAPI_AD).find((x) => k.key.includes(x));
+    etiket.innerHTML = '<b></b><span></span>';
+    etiket.firstChild.textContent = (KAPI_AD[tur] || 'Dolap') + ' — kapak';
+    etiket.lastChild.textContent = k.hedef ? 'Tıkla: kapat' : 'Tıkla: aç, içini gör';
+    etiketKonumla(mx, my); return;
+  }
+  const p = id > 0 ? PARCA[id - 1] : null;
+  if (!p) { etiketGizle(); return; }
+  vurguK = id; vurguKapi = null;
+  etiket.innerHTML = '<b></b><span></span>';
+  etiket.firstChild.textContent = p.l; etiket.lastChild.textContent = p.w;
+  etiketKonumla(mx, my);
+}
+cv.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; if (!drag) etiketGoster(e.clientX, e.clientY); else etiketGizle(); });
+const parmak = new Map(); let iki = null, etiketZaman = 0;
+function ikiOlc() { const [a, b] = [...parmak.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; }
+cv.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') return; parmak.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (parmak.size === 2) { iki = ikiOlc(); drag = null; tik = null; } }, true);
+cv.addEventListener('pointermove', (e) => {
+  if (!parmak.has(e.pointerId)) return; parmak.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (parmak.size < 2 || !iki) return;
+  const s = ikiOlc(), dd = s.d - iki.d, mx = s.x - iki.x, my = s.y - iki.y; iki = s; anim = null;
+  if (cam.orbit) cam.dist *= Math.exp(-dd * 0.006);
+  else cam.eye = add(cam.eye, mulS(dirOf(cam.yaw, cam.pitch), dd * 0.012));
+  const f = dirOf(cam.yaw, 0), r = norm(cross(f, [0, 1, 0])), k = cam.orbit ? cam.dist * 0.0016 : 0.006;
+  const m = add(mulS(r, -mx * k), [0, my * k, 0]);
+  if (cam.orbit) cam.tgt = add(cam.tgt, m); else cam.eye = add(cam.eye, m);
+  clampCam(); etiketGizle();
+}, true);
+const parmakBirak = (e) => { if (!parmak.delete(e.pointerId)) return; if (parmak.size < 2) { iki = null; if (parmak.size === 1) drag = null; } };
+cv.addEventListener('pointerup', parmakBirak, true); cv.addEventListener('pointercancel', parmakBirak, true);
+cv.addEventListener('pointerleave', etiketGizle);
+
+let drag = null;
+cv.addEventListener('contextmenu', (e) => e.preventDefault());
+let tik = null;
+cv.addEventListener('pointerdown', (e) => { if (parmak.size > 1) return; drag = { x: e.clientX, y: e.clientY, pan: e.button === 2 || e.shiftKey, dokun: e.pointerType !== 'mouse' }; tik = { x: e.clientX, y: e.clientY, t: performance.now(), sol: e.button === 0 }; try { cv.setPointerCapture(e.pointerId); } catch (_) {} anim = null; });
+cv.addEventListener('pointerup', (e) => {
+  drag = null;
+  if (tik && tik.sol && Math.hypot(e.clientX - tik.x, e.clientY - tik.y) < (e.pointerType === 'mouse' ? 5 : 12) && performance.now() - tik.t < 450) {
+    if (e.pointerType !== 'mouse') { etiketGoster(e.clientX, e.clientY); etiketZaman = performance.now(); }
+    kapiTikla(e.clientX, e.clientY);
+  }
+  tik = null;
+});
+function kapiTikla(mx, my) {
+  const id = secim(mx, my), k = id >= 60000 ? KAPI_LISTE[id - 60000] : null;
+  if (k) { k.hedef = k.hedef ? 0 : k.acik; etiketGoster(mx, my); }
+}
+cv.addEventListener('pointermove', (e) => {
+  if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
+  if (drag.pan) {                         // sağ tık: yana / yukarı kay
+    const f = dirOf(cam.yaw, 0), r = norm(cross(f, [0, 1, 0])), k = cam.orbit ? cam.dist * 0.0012 : 0.004;
+    const m = add(mulS(r, -dx * k), [0, dy * k, 0]);
+    if (cam.orbit) cam.tgt = add(cam.tgt, m); else cam.eye = add(cam.eye, m);
+  } else {                                // sol tık basılı + fare: oyun gibi bak (fare sağa → sağa dön, aşağı → aşağı bak)
+    const yon = (cam.orbit ? -1 : 1) * (drag.dokun ? -1.3 : 1);   // parmak: sahneyi tutup çeker (sokak görünümü gibi)
+    cam.yaw -= dx * 0.0042 * yon; cam.pitch -= dy * 0.0042 * yon; if (drag.dokun) etiketGizle();
+  }
+  clampCam();
+});
+cv.addEventListener('wheel', (e) => { e.preventDefault(); anim = null;
+  if (cam.orbit) cam.dist *= Math.exp(e.deltaY * 0.001);
+  else cam.eye = add(cam.eye, mulS(dirOf(cam.yaw, cam.pitch), -e.deltaY * 0.0025));
+  clampCam(); }, { passive: false });
+const keys = {};
+addEventListener('keydown', (e) => { keys[e.code] = true; if (/^Arrow|^Space$/.test(e.code)) e.preventDefault(); });
+addEventListener('keyup', (e) => keys[e.code] = false);
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+document.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => b.blur()));
+
+// ---------------- telefonda yürüme çubuğu (sağ alt) ve ▲▼
+const joy = { x: 0, y: 0, id: null }, joyEl = document.getElementById('joy'), joyTop = joyEl.firstElementChild;
+function joyAyar(e) {
+  const r = joyEl.getBoundingClientRect(), R = r.width / 2;
+  let x = (e.clientX - r.left - R) / R, y = (e.clientY - r.top - R) / R; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; }
+  joy.x = x; joy.y = y; joyTop.style.transform = `translate(${x * R * 0.62}px, ${y * R * 0.62}px)`;
+}
+joyEl.addEventListener('pointerdown', (e) => { joy.id = e.pointerId; try { joyEl.setPointerCapture(e.pointerId); } catch (_) {} joyAyar(e); anim = null; etiketGizle(); });
+joyEl.addEventListener('pointermove', (e) => { if (e.pointerId === joy.id) joyAyar(e); });
+const joyBirak = (e) => { if (e.pointerId !== joy.id) return; joy.id = null; joy.x = joy.y = 0; joyTop.style.transform = ''; };
+joyEl.addEventListener('pointerup', joyBirak); joyEl.addEventListener('pointercancel', joyBirak);
+const dikey = { yukari: 0, asagi: 0 };
+for (const id of ['yukari', 'asagi']) { const b = document.getElementById(id);
+  b.addEventListener('pointerdown', (e) => { e.preventDefault(); dikey[id] = 1; anim = null; });
+  for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(ev, () => { dikey[id] = 0; }); }
+
+// ---------------- çizim
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  for (const k of Object.values(KAPILAR)) {
+    const fark = k.hedef - k.aci;
+    if (Math.abs(fark) > 1e-3) k.aci += Math.sign(fark) * Math.min(Math.abs(fark), dt * 2.6);
+  }
+  for (const d of draws) if (d.kapi) d.Mo = kapiMatris(d.kapi);
+  if (anim) {
+    const t = Math.min(1, (now - anim.s) / 900), s = t * t * (3 - 2 * t);
+    cam.eye = add(mulS(anim.from.eye, 1 - s), mulS(anim.to.eye, s));
+    cam.yaw = anim.from.yaw * (1 - s) + anim.to.yaw * s; cam.pitch = anim.from.pitch * (1 - s) + anim.to.pitch * s;
+    if (t >= 1) {
+      if (anim.orbit) { cam.orbit = true; cam.tgt = anim.tgt.slice(); cam.dist = Math.hypot(...sub(anim.tgt, anim.to.eye)); }
+      anim = null;
+    }
+  }
+  {  // W A S D / oklar: baktığın yöne yerde yürü; Q / E aşağı-yukarı
+    const fwd = keys.KeyW || keys.ArrowUp, back = keys.KeyS || keys.ArrowDown, left = keys.KeyA || keys.ArrowLeft, right = keys.KeyD || keys.ArrowRight;
+    if (fwd || back || left || right || keys.KeyQ || keys.KeyE) {
+      anim = null; leaveOrbit();
+      const fw = dirOf(cam.yaw, cam.pitch), rt = norm(cross(dirOf(cam.yaw, 0), [0, 1, 0]));   // W: tam baktığın yöne
+      const sp = (keys.ShiftLeft || keys.ShiftRight ? 3.2 : 1.4) * dt;
+      let m = [0, 0, 0];
+      if (fwd) m = add(m, fw); if (back) m = sub(m, fw); if (right) m = add(m, rt); if (left) m = sub(m, rt);
+      if (keys.KeyE) m = add(m, [0, 1, 0]); if (keys.KeyQ) m = sub(m, [0, 1, 0]);
+      cam.eye = add(cam.eye, mulS(m, sp)); clampCam();
+    }
+    if (joy.x || joy.y || dikey.yukari || dikey.asagi) {   // çubuk: yerde yürü (bakış eğimi yürüyüşü değiştirmez)
+      anim = null; leaveOrbit();
+      const fw = dirOf(cam.yaw, 0), rt = norm(cross(fw, [0, 1, 0])), sp = 1.7 * dt;
+      cam.eye = add(cam.eye, mulS(add(add(mulS(fw, -joy.y), mulS(rt, joy.x)), [0, dikey.yukari - dikey.asagi, 0]), sp)); clampCam();
+    }
+  }
+  if (MOBIL && etiketZaman && now - etiketZaman > 5000) { etiketZaman = 0; etiketGizle(); }
+  const W = cv.clientWidth * DPR | 0, H = cv.clientHeight * DPR | 0;
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  gl.viewport(0, 0, W, H);
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.DEPTH_TEST);
+  const E = eyeNow(), VP = M4.mul(M4.persp(0.84, W / H, 0.02, 600), M4.look(E, tgtNow(), [0, 1, 0]));
+  gl.uniformMatrix4fv(U.VP, false, VP); gl.uniform3fv(U.eye, E); sonVP = VP; gl.uniform1i(U.tex, 0);
+  gl.uniform1f(U.vurguK, vurguK); gl.uniform1f(U.zaman, now / 1000);
+  for (const pass of [false, true]) {
+    if (pass) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.disable(gl.CULL_FACE); }
+    else { gl.disable(gl.BLEND); gl.depthMask(true); }
+    for (const d of draws) {
+      if (d.glass !== pass) continue;
+      if (hideCeil && /tavan/i.test(d.name)) continue;
+      gl.uniformMatrix4fv(U.Mo, false, d.Mo);
+      gl.uniform1f(U.glass, d.glass ? 1 : 0); gl.uniform1f(U.hasTex, d.tex ? 1 : 0); gl.uniform4fv(U.col, d.col);
+      gl.uniform1f(U.vurguTum, vurguKapi && d.kapi === vurguKapi && !d.glass ? 1 : 0);
+      qAyarla(U.Qs, U.Qo, U.Uq, d);
+      if (A.k >= 0) {
+        if (d.k) bagla(A.k, d.k, 1);
+        else { gl.disableVertexAttribArray(A.k); gl.vertexAttrib1f(A.k, 0); }
+      }
+      if (d.tex) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, d.tex); }
+      bagla(A.p, d.p, 3);
+      if (d.n && A.n >= 0) bagla(A.n, d.n, 3);
+      else if (A.n >= 0) { gl.disableVertexAttribArray(A.n); gl.vertexAttrib3f(A.n, 0, 1, 0); }
+      if (d.uv && A.uv >= 0) bagla(A.uv, d.uv, 2);
+      else if (A.uv >= 0) { gl.disableVertexAttribArray(A.uv); gl.vertexAttrib2f(A.uv, 0, 0); }
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, d.i); gl.drawElements(gl.TRIANGLES, d.count, d.it, 0);
+    }
+  }
+  gl.depthMask(true);
+  requestAnimationFrame(frame);
+}
+load().then(() => { goView('sokak'); requestAnimationFrame(frame); }).catch((e) => { document.getElementById('yukle').textContent = 'Yüklenemedi: ' + e.message; });
+window.__view = { cam, goView, frame, eyeNow };
+</script>
+</body>
+</html>
